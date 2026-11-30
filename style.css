@@ -266,6 +266,33 @@ html, body {
     pointer-events: auto;
 }
 
+.completion-modal {
+    max-width: 520px;
+}
+
+.completion-emblem {
+    display: grid;
+    place-items: center;
+    width: 54px;
+    height: 54px;
+    margin: 0.75rem auto;
+    color: #57f287;
+    border: 2px solid #57f287;
+    border-radius: 50%;
+    font-size: 2rem;
+    box-shadow: 0 0 20px rgba(87, 242, 135, 0.25);
+}
+
+.completion-stats {
+    margin: 1rem 0 1.25rem;
+    padding: 0.75rem;
+    color: #57f287;
+    background: rgba(87, 242, 135, 0.08);
+    border: 1px solid rgba(87, 242, 135, 0.35);
+    font-family: var(--font-mono);
+    font-weight: 700;
+}
+
 .gameplay-controls {
     display: flex;
     flex-wrap: wrap;

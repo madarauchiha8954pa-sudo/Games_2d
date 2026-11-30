@@ -82,6 +82,7 @@
         }
 
         completeCurrentLevel() {
+            if (this.levelCompleted) return false;
             this.levelCompleted = true;
             this.gameState.completeCurrentLevel(this.getLevelCount());
             this._saveProgress();
@@ -89,6 +90,7 @@
             if (nextLevelId <= this.getLevelCount()) {
                 this.unlockLevel(nextLevelId);
             }
+            return true;
         }
 
         resetProgress() {

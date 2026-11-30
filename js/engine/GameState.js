@@ -52,6 +52,16 @@
             this.objectives[name] = value;
         }
 
+        areObjectivesComplete() {
+            const required = this.objectives.oreRequired;
+            const delivered = this.objectives.oreDelivered;
+            return this.objectives.connected === true &&
+                Number.isInteger(required) &&
+                required > 0 &&
+                Number.isInteger(delivered) &&
+                delivered >= required;
+        }
+
         completeCurrentLevel(maxLevel) {
             if (!this.progression.completedLevels.includes(this.currentLevelId)) {
                 this.progression.completedLevels.push(this.currentLevelId);

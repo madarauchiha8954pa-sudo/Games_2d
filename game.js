@@ -138,6 +138,10 @@
                 btnPauseLevelSelect: document.getElementById('btnPauseLevelSelect'),
                 btnRestart: document.getElementById('btnRestart'),
                 btnQuitToMenu: document.getElementById('btnQuitToMenu'),
+                levelCompleteOverlay: document.getElementById('levelCompleteOverlay'),
+                completionStats: document.getElementById('completionStats'),
+                btnContinueAfterLevel: document.getElementById('btnContinueAfterLevel'),
+                btnCompletionToMenu: document.getElementById('btnCompletionToMenu'),
 
                 // HUD Bar Actions
                 btnToggleDebug: document.getElementById('btnToggleDebug'),
@@ -335,6 +339,11 @@
                     this.theodoliteSystem.update(dt);
                     this.oreTransportSystem.update(dt);
                     this.tutorialSystem.update(dt);
+                    if (this.gameState.areObjectivesComplete()) {
+                        this.levelManager.completeCurrentLevel();
+                        this.stateManager.changeState(States.LEVEL_COMPLETE);
+                        return;
+                    }
 
                     // Keep camera centered near spawn point
                     const spawn = this.levelManager.getPlayerSpawn();
@@ -355,6 +364,27 @@
                 update: (dt) => {
                     if (this.input.isActionJustPressed('pause')) {
                         this.stateManager.changeState(States.PLAYING);
+                    }
+                }
+            });
+
+            this.stateManager.registerState(States.LEVEL_COMPLETE, {
+                onEnter: () => {
+                    this._showOverlay('levelCompleteOverlay');
+                    this._refreshLevelSelectUI();
+                    this._updateUIDisplay();
+                    if (this.ui.completionStats) {
+                        const objectives = this.gameState.objectives;
+                        this.ui.completionStats.textContent =
+                            `Viaduct online · ${objectives.oreDelivered}/${objectives.oreRequired} cobalt delivered`;
+                    }
+                },
+                onExit: () => {
+                    this._hideOverlay('levelCompleteOverlay');
+                },
+                update: () => {
+                    if (this.input.isActionJustPressed('pause')) {
+                        this.stateManager.changeState(States.MENU);
                     }
                 }
             });
@@ -595,6 +625,20 @@
                 });
             }
 
+            if (this.ui.btnContinueAfterLevel) {
+                this.ui.btnContinueAfterLevel.addEventListener('click', () => {
+                    this.assetManager.playSynthesizedSound('level_transition');
+                    this.stateManager.changeState(window.CobaltMine.GameStates.LEVEL_SELECT);
+                });
+            }
+
+            if (this.ui.btnCompletionToMenu) {
+                this.ui.btnCompletionToMenu.addEventListener('click', () => {
+                    this.assetManager.playSynthesizedSound('ui_back');
+                    this.stateManager.changeState(window.CobaltMine.GameStates.MENU);
+                });
+            }
+
             // 7. HEADER HUD BUTTONS
             if (this.ui.btnToggleDebug) {
                 this.ui.btnToggleDebug.addEventListener('click', () => {
@@ -702,7 +746,8 @@
                 'instructionsOverlay',
                 'settingsOverlay',
                 'creditsOverlay',
-                'pauseOverlay'
+                'pauseOverlay',
+                'levelCompleteOverlay'
             ].forEach(id => {
                 this._hideOverlay(id);
             });
