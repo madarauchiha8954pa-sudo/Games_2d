@@ -1,0 +1,42 @@
+const assert = require('assert');
+
+global.window = global;
+global.CobaltMine = {};
+require('../js/engine/PhysicsSystem.js');
+require('../js/levels/LevelData.js');
+require('../js/game/OreTransportSystem.js');
+
+const level = CobaltMine.Levels[3];
+assert.strictEqual(level.stats.requiredOre, 9);
+assert.strictEqual(level.oreSource.capacity, level.stats.requiredOre);
+assert.strictEqual(level.outputChutes.length, 3);
+assert.strictEqual(
+    level.outputChutes.reduce((total, output) => total + output.quota, 0),
+    level.stats.requiredOre
+);
+assert.ok(level.theodolites.length >= 6);
+assert.strictEqual(level.magneticTremors, true);
+
+const stations = new Map(level.theodolites.map(station => [station.id, station]));
+const theodoliteSystem = {
+    getStation: id => stations.get(id) || null,
+    getBridges: () => [{ stationAId: 'west-mid', stationBId: 'upper-west' }]
+};
+const gameState = {
+    objectives: {},
+    resetObjectives(objectives) {
+        this.objectives = { ...objectives };
+    },
+    setObjective(name, value) {
+        this.objectives[name] = value;
+    }
+};
+const transport = new CobaltMine.OreTransportSystem(
+    new CobaltMine.PhysicsSystem(),
+    theodoliteSystem,
+    gameState
+);
+assert.strictEqual(transport.loadLevel(level), true);
+assert.strictEqual(transport.sourceConveyor.id, 'feed-west');
+assert.strictEqual(transport._buildRoute(transport.outputs[0])[1].isConveyor, true);
+console.log('Level 3 supply network tests passed.');

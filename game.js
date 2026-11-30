@@ -105,6 +105,8 @@
                 debugPanel: document.getElementById('debugPanel'),
                 debugClearanceVal: document.getElementById('debugClearanceVal'),
                 levelFailedOverlay: document.getElementById('levelFailedOverlay'),
+                failureBadge: document.getElementById('failureBadge'),
+                failureDescription: document.getElementById('failureDescription'),
                 failureStats: document.getElementById('failureStats'),
                 btnRetryAfterFailure: document.getElementById('btnRetryAfterFailure'),
                 btnFailureToMenu: document.getElementById('btnFailureToMenu'),
@@ -433,6 +435,15 @@
             this.stateManager.registerState(States.LEVEL_FAILED, {
                 onEnter: () => {
                     this._showOverlay('levelFailedOverlay');
+                    const level = this.levelManager.getCurrentLevelData();
+                    if (this.ui.failureBadge) {
+                        this.ui.failureBadge.textContent =
+                            `SHAFT ${String(level.id).padStart(2, '0')} LOST`;
+                    }
+                    if (this.ui.failureDescription) {
+                        this.ui.failureDescription.textContent =
+                            'An unprotected magnetic surge knocked cobalt from a viaduct. Secure the feed with Space during the next warning.';
+                    }
                     if (this.ui.failureStats) {
                         const lost = this.gameState.objectives.oreLost || 0;
                         this.ui.failureStats.textContent =

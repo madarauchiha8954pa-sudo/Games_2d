@@ -53,7 +53,7 @@
             { id: 'station-a', label: 'STATION A', x: 384, y: 360, radius: 24 },
             { id: 'station-b', label: 'STATION B', x: 672, y: 360, radius: 24 }
         ],
-        oreSource: { x: 320, y: 360, stationId: 'station-a' },
+        oreSource: { x: 320, y: 360, stationId: 'station-a', capacity: 3 },
         outputChute: {
             id: 'output-main',
             label: 'OUTPUT CHUTE',
@@ -177,7 +177,7 @@
             { id: 'upper-west', label: 'UPPER WEST', x: 384, y: 208, radius: 24 },
             { id: 'upper-east', label: 'UPPER EAST', x: 640, y: 208, radius: 24 }
         ],
-        oreSource: { x: 160, y: 352, stationId: 'west-gate' },
+        oreSource: { x: 160, y: 352, stationId: 'west-gate', capacity: 6 },
         outputChutes: [
             { id: 'west-output', label: 'WEST CHUTE', x: 128, y: 280, stationId: 'west-gate', quota: 3, color: '#ffd166' },
             { id: 'east-output', label: 'EAST CHUTE', x: 960, y: 280, stationId: 'east-gate', quota: 3, color: '#00f0ff' }
@@ -272,8 +272,15 @@
         id: 3,
         name: "The Supply Network",
         depth: "1,450m Below Surface",
-        description: "The deep automated processing core. Link high-yield radiant cobalt veins to the main extraction pipeline amidst intense seismic activity.",
+        description: "Route a limited cobalt shipment through the deep processing network and fill all three extraction chutes.",
         prerequisite: 2,
+        magneticTremors: true,
+        magneticTremorSettings: {
+            interval: 13,
+            warningDuration: 3,
+            activeDuration: 1.75,
+            oreDisplacement: 8
+        },
         tileSize: 32,
         cols: 38,
         rows: 19,
@@ -290,8 +297,30 @@
         stats: {
             requiredCobalt: 12,
             totalCobaltNodes: 12,
+            requiredOre: 9,
             hazardCount: 8
         },
+        theodolites: [
+            { id: 'west-mid', label: 'WEST FEED RELAY', x: 512, y: 416, radius: 24 },
+            { id: 'core-west', label: 'CORE WEST', x: 800, y: 416, radius: 24 },
+            { id: 'east-mid', label: 'EAST FEED RELAY', x: 1120, y: 416, radius: 24 },
+            { id: 'core-high', label: 'CORE RELAY', x: 640, y: 272, radius: 24 },
+            { id: 'upper-west', label: 'UPPER WEST', x: 416, y: 272, radius: 24 },
+            { id: 'upper-east', label: 'UPPER EAST', x: 832, y: 208, radius: 24 },
+            { id: 'east-high', label: 'EAST HIGH', x: 960, y: 208, radius: 24 }
+        ],
+        oreSource: {
+            x: 224,
+            y: 416,
+            stationId: 'west-mid',
+            conveyorId: 'feed-west',
+            capacity: 9
+        },
+        outputChutes: [
+            { id: 'west-output', label: 'WEST CHUTE', x: 128, y: 320, stationId: 'upper-west', quota: 3, color: '#ffd166' },
+            { id: 'core-output', label: 'CORE CHUTE', x: 640, y: 160, stationId: 'core-high', quota: 3, color: '#9d4edd' },
+            { id: 'east-output', label: 'EAST CHUTE', x: 1120, y: 320, stationId: 'east-mid', quota: 3, color: '#00f0ff' }
+        ],
 
         // Gigantic Geothermal Abyss chasms with red magma haze
         chasms: [
@@ -309,8 +338,8 @@
 
         // Heavy-duty automated conveyor lines
         conveyors: [
-            { x: 224, y: 416, width: 288, height: 18, speed: 64, dir: 1 },
-            { x: 608, y: 352, width: 256, height: 18, speed: 56, dir: 1 }
+            { id: 'feed-west', x: 224, y: 416, width: 288, height: 18, speed: 128, dir: 1 },
+            { id: 'process-core', x: 608, y: 352, width: 256, height: 18, speed: 56, dir: 1 }
         ],
 
         // Heavy Processing Machinery

@@ -18,6 +18,7 @@
             this.output = null;
             this.outputs = [];
             this.multipleOutputs = false;
+            this.sourceConveyor = null;
             this.solids = [];
             this.bounds = { width: 0, height: 0 };
             this.speed = 100;
@@ -39,6 +40,7 @@
             this.output = null;
             this.outputs = [];
             this.multipleOutputs = false;
+            this.sourceConveyor = null;
             this.solids = [];
             if (!level || !level.oreSource) return false;
 
@@ -46,14 +48,31 @@
             const outputDefinitions = Array.isArray(level.outputChutes)
                 ? level.outputChutes
                 : level.outputChute ? [level.outputChute] : [];
-            if (!Number.isInteger(required) || required < 1 || outputDefinitions.length === 0 ||
+            if (!Number.isInteger(required) || required < 1 ||
+                outputDefinitions.length === 0 ||
                 ![level.oreSource.x, level.oreSource.y].every(Number.isFinite) ||
                 typeof level.oreSource.stationId !== 'string' ||
                 !this.theodoliteSystem.getStation(level.oreSource.stationId)) {
                 throw new TypeError('OreTransportSystem: level ore route data is invalid.');
             }
+            if (!Number.isInteger(level.oreSource.capacity) || level.oreSource.capacity < required) {
+                throw new RangeError('OreTransportSystem: ore source capacity must cover the required shipment.');
+            }
 
             this.source = { ...level.oreSource };
+            if (this.source.conveyorId) {
+                const conveyor = (level.conveyors || []).find(candidate =>
+                    candidate.id === this.source.conveyorId
+                );
+                if (!conveyor || !Number.isFinite(conveyor.speed) || conveyor.speed <= 0 ||
+                    !Number.isFinite(conveyor.x) || !Number.isFinite(conveyor.y) ||
+                    !Number.isFinite(conveyor.width) || conveyor.width <= 0 ||
+                    !Number.isFinite(conveyor.height) || conveyor.height <= 0 ||
+                    ![-1, 1].includes(conveyor.dir)) {
+                    throw new TypeError('OreTransportSystem: source conveyor data is invalid.');
+                }
+                this.sourceConveyor = { ...conveyor };
+            }
             const outputIds = new Set();
             this.outputs = outputDefinitions.map((output, index) => {
                 const id = output && output.id !== undefined ? output.id : `output-${index + 1}`;
@@ -162,7 +181,10 @@
                 }
 
                 const remaining = length - ore.segmentDistance;
-                const distance = Math.min(this.speed * frameTime, remaining);
+                const speed = target.isConveyor && this.sourceConveyor
+                    ? Math.max(this.speed, this.sourceConveyor.speed)
+                    : this.speed;
+                const distance = Math.min(speed * frameTime, remaining);
                 const nextOffset = target.isBridge && this.tremorSystem
                     ? this.tremorSystem.getOreOffset(ore.index)
                     : { x: 0, y: 0 };
@@ -210,11 +232,19 @@
             const stationPath = this._findStationPath(this.source.stationId, output.stationId);
             if (!stationPath) return null;
             const route = [{ x: this.source.x, y: this.source.y, isBridge: false }];
+            const firstStation = stationPath[0].station;
+            const conveyorFeedsFirstStation = this.sourceConveyor &&
+                Math.sign(firstStation.x - this.source.x) === this.sourceConveyor.dir &&
+                firstStation.y >= this.sourceConveyor.y &&
+                firstStation.y <= this.sourceConveyor.y + this.sourceConveyor.height &&
+                Math.min(this.source.x, firstStation.x) >= this.sourceConveyor.x &&
+                Math.max(this.source.x, firstStation.x) <= this.sourceConveyor.x + this.sourceConveyor.width;
             stationPath.forEach((entry, index) => {
                 route.push({
                     x: entry.station.x,
                     y: entry.station.y,
-                    isBridge: index > 0 && Boolean(entry.bridge)
+                    isBridge: index > 0 && Boolean(entry.bridge),
+                    isConveyor: index === 0 && Boolean(conveyorFeedsFirstStation)
                 });
             });
             route.push({ x: output.x, y: output.y, isBridge: false });
