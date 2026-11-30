@@ -265,6 +265,29 @@
                 });
             }
 
+            if (lvl.outputChutes) {
+                lvl.outputChutes.forEach(chute => {
+                    const color = chute.color || '#ffd166';
+                    ctx.save();
+                    ctx.fillStyle = '#182331';
+                    ctx.strokeStyle = color;
+                    ctx.lineWidth = 3;
+                    ctx.fillRect(chute.x - 20, chute.y - 24, 40, 42);
+                    ctx.strokeRect(chute.x - 20, chute.y - 24, 40, 42);
+                    ctx.fillStyle = '#080d14';
+                    ctx.fillRect(chute.x - 12, chute.y + 4, 24, 12);
+                    ctx.restore();
+                    renderer.drawText(
+                        chute.label || 'OUTPUT CHUTE',
+                        chute.x,
+                        chute.y - 36,
+                        '10px monospace',
+                        color,
+                        'center'
+                    );
+                });
+            }
+
             // 10. Draw Shaft Elevator / Exit Portal
             if (lvl.exitPoint) {
                 if (portalImg) {

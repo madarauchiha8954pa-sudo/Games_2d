@@ -67,4 +67,31 @@ assert.throws(() => system.loadStations([
     { id: 'duplicate', x: 20, y: 0 }
 ]), /duplicate station ID/);
 assert.throws(() => system.loadStations([{ id: 'radius', x: 0, y: 0, radius: 0 }]), RangeError);
+
+const multi = new CobaltMine.TheodoliteSystem(input, renderer, gameState);
+multi.loadStations([
+    { id: 'west', x: 100, y: 100 },
+    { id: 'middle', x: 200, y: 100 },
+    { id: 'east', x: 300, y: 100 }
+]);
+assert.strictEqual(multi.areStationsAligned(), false);
+input.interactPressed = false;
+input.mouse.x = 80;
+input.mouse.y = 90;
+input.mouse.justClicked = true;
+multi.update(0);
+assert.strictEqual(multi.getSelectedStation().id, 'west');
+input.mouse.x = 180;
+input.mouse.justClicked = true;
+multi.update(0);
+assert.strictEqual(multi.getConnectionPair().stationBId, 'middle');
+multi.selectedStationId = 'west';
+multi.adjustAim(-1, 0.12);
+multi.selectedStationId = 'middle';
+multi.adjustAim(1, 0.12);
+assert.strictEqual(multi.areStationsAligned(), true);
+assert.strictEqual(multi.tryBuildConnection(), true);
+assert.strictEqual(multi.getBridges().length, 1);
+assert.strictEqual(multi.getBridge(), multi.getBridges()[0]);
+assert.strictEqual(multi.getConnectionPair(), null);
 console.log('Theodolite station selection tests passed.');

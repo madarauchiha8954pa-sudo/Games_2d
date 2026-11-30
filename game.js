@@ -796,6 +796,8 @@
 
             const objectives = this.gameState.objectives;
             const level = this.levelManager.getCurrentLevelData();
+            const multipleStations = level.theodolites && level.theodolites.length > 2;
+            const bridges = this.theodoliteSystem.getBridges();
             const required = Number.isInteger(objectives.oreRequired) ? objectives.oreRequired : 0;
             const delivered = Number.isInteger(objectives.oreDelivered) ? objectives.oreDelivered : 0;
             const connected = Boolean(objectives.connected);
@@ -804,7 +806,9 @@
                 this.ui.gameplayHudHeading.textContent = `SHAFT 0${level.id} OBJECTIVES`;
             }
             if (this.ui.connectionObjective) {
-                this.ui.connectionObjective.textContent = `1. Viaduct: ${connected ? 'ONLINE' : 'NOT BUILT'}`;
+                this.ui.connectionObjective.textContent = multipleStations
+                    ? `1. Viaduct links: ${bridges.length} built`
+                    : `1. Viaduct: ${connected ? 'ONLINE' : 'NOT BUILT'}`;
             }
             if (this.ui.deliveryObjective) {
                 this.ui.deliveryObjective.textContent = `2. Cobalt delivered: ${delivered}/${required}`;
@@ -814,7 +818,18 @@
                 this.ui.oreProgress.value = Math.min(delivered, required);
             }
             if (this.ui.stationStatus) {
-                if (connected) {
+                if (multipleStations) {
+                    const pair = this.theodoliteSystem.getConnectionPair();
+                    if (this.theodoliteSystem.areStationsAligned()) {
+                        this.ui.stationStatus.textContent = 'Both scopes aligned. Press E/F to build.';
+                    } else if (pair && !pair.stationBId) {
+                        this.ui.stationStatus.textContent = 'Select a second relay to set the link target.';
+                    } else if (pair) {
+                        this.ui.stationStatus.textContent = 'Aim each selected relay until both read ALIGNED.';
+                    } else {
+                        this.ui.stationStatus.textContent = `Links online: ${bridges.length}. Select two relays to connect.`;
+                    }
+                } else if (connected) {
                     this.ui.stationStatus.textContent = 'Viaduct online. Ore transport is automatic.';
                 } else if (this.theodoliteSystem.areStationsAligned()) {
                     this.ui.stationStatus.textContent = 'Both scopes aligned. Press E/F to build.';

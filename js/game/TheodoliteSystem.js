@@ -13,6 +13,8 @@
             this.gameState = gameState;
             this.stations = [];
             this.selectedStationId = null;
+            this.connectionPair = null;
+            this.bridges = [];
             this.bridge = null;
             this.message = '';
             this.messageTimer = 0;
@@ -39,13 +41,16 @@
                 stationIds.add(station.id);
                 return { ...station, angle: 0, connected: false };
             });
-            this.stations.forEach((station, index) => {
-                const target = this.getTargetStation(station.id);
-                if (target) {
-                    station.angle = this._targetAngle(station, target) + (index === 0 ? 0.12 : -0.12);
-                }
+            this.stations.forEach(station => {
+                station.angle = 0;
             });
             this.selectedStationId = null;
+            this.connectionPair = this.stations.length === 2 ? {
+                stationAId: this.stations[0].id,
+                stationBId: this.stations[1].id
+            } : null;
+            if (this.connectionPair) this._aimPairAtEachOther();
+            this.bridges = [];
             this.bridge = null;
             if (this.gameState) this.gameState.setObjective('connected', false);
         }
@@ -62,9 +67,23 @@
             return this.bridge;
         }
 
+        getBridges() {
+            return this.bridges;
+        }
+
+        getConnectionPair() {
+            return this.connectionPair ? { ...this.connectionPair } : null;
+        }
+
         getTargetStation(id) {
-            if (this.stations.length !== 2) return null;
-            return this.stations.find(station => station.id !== id) || null;
+            if (!this.connectionPair) return null;
+            if (id === this.connectionPair.stationAId && this.connectionPair.stationBId) {
+                return this.getStation(this.connectionPair.stationBId);
+            }
+            if (id === this.connectionPair.stationBId) {
+                return this.getStation(this.connectionPair.stationAId);
+            }
+            return null;
         }
 
         alignmentError(id) {
@@ -81,12 +100,16 @@
         }
 
         areStationsAligned() {
-            return this.stations.length === 2 && this.stations.every(station => this.isAligned(station.id));
+            const pair = this.connectionPair;
+            return Boolean(pair && pair.stationAId && pair.stationBId &&
+                this.isAligned(pair.stationAId) && this.isAligned(pair.stationBId));
         }
 
         adjustAim(direction, dt) {
             const station = this.getSelectedStation();
-            if (this.bridge || !station || !Number.isFinite(direction) || !Number.isFinite(dt)) return;
+            const target = station && this.getTargetStation(station.id);
+            if (!station || !target || this._hasBridgeBetween(station.id, target.id) ||
+                !Number.isFinite(direction) || !Number.isFinite(dt)) return;
             station.angle = Math.atan2(
                 Math.sin(station.angle + direction * this.aimSpeed * dt),
                 Math.cos(station.angle + direction * this.aimSpeed * dt)
@@ -94,17 +117,23 @@
         }
 
         tryBuildConnection() {
-            if (this.bridge) {
+            const pair = this.connectionPair;
+            if (!pair || !pair.stationAId || !pair.stationBId) {
+                this._showMessage('SELECT TWO STATIONS FIRST');
+                return false;
+            }
+            if (this._hasBridgeBetween(pair.stationAId, pair.stationBId)) {
                 this._showMessage('VIADUCT ALREADY ONLINE');
                 return false;
             }
             if (!this.areStationsAligned()) {
-                this._showMessage('ALIGN BOTH STATIONS FIRST');
+                this._showMessage('ALIGN THE SELECTED STATIONS FIRST');
                 return false;
             }
 
-            const [stationA, stationB] = this.stations;
-            this.bridge = {
+            const stationA = this.getStation(pair.stationAId);
+            const stationB = this.getStation(pair.stationBId);
+            const bridge = {
                 stationAId: stationA.id,
                 stationBId: stationB.id,
                 x1: stationA.x,
@@ -113,9 +142,15 @@
                 y2: stationB.y,
                 length: Math.hypot(stationB.x - stationA.x, stationB.y - stationA.y)
             };
+            this.bridges.push(bridge);
+            if (!this.bridge) this.bridge = bridge;
             stationA.connected = true;
             stationB.connected = true;
-            if (this.gameState) this.gameState.setObjective('connected', true);
+            if (this.gameState) this.gameState.setObjective('connected', this.bridges.length > 0);
+            if (this.stations.length > 2) {
+                this.connectionPair = null;
+                this.selectedStationId = null;
+            }
             this._showMessage('LASER VIADUCT ONLINE');
             return true;
         }
@@ -139,6 +174,14 @@
                     }
                 });
                 this.selectedStationId = selectedStation ? selectedStation.id : null;
+                if (selectedStation && this.stations.length > 2) {
+                    if (!this.connectionPair || this.connectionPair.stationBId) {
+                        this.connectionPair = { stationAId: selectedStation.id, stationBId: null };
+                    } else if (this.connectionPair.stationAId !== selectedStation.id) {
+                        this.connectionPair.stationBId = selectedStation.id;
+                        this._aimPairAtEachOther();
+                    }
+                }
             }
 
             if (this.getSelectedStation()) {
@@ -154,7 +197,7 @@
 
         render(renderer) {
             const ctx = renderer.ctx;
-            if (this.bridge) {
+            this.bridges.forEach(bridge => {
                 ctx.save();
                 ctx.lineCap = 'round';
                 ctx.strokeStyle = 'rgba(0, 240, 255, 0.28)';
@@ -162,30 +205,32 @@
                 ctx.shadowColor = '#00f0ff';
                 ctx.shadowBlur = 18;
                 ctx.beginPath();
-                ctx.moveTo(this.bridge.x1, this.bridge.y1);
-                ctx.lineTo(this.bridge.x2, this.bridge.y2);
+                ctx.moveTo(bridge.x1, bridge.y1);
+                ctx.lineTo(bridge.x2, bridge.y2);
                 ctx.stroke();
                 ctx.shadowBlur = 0;
                 ctx.strokeStyle = '#00f0ff';
                 ctx.lineWidth = 7;
                 ctx.beginPath();
-                ctx.moveTo(this.bridge.x1, this.bridge.y1);
-                ctx.lineTo(this.bridge.x2, this.bridge.y2);
+                ctx.moveTo(bridge.x1, bridge.y1);
+                ctx.lineTo(bridge.x2, bridge.y2);
                 ctx.stroke();
                 ctx.strokeStyle = '#e6fdff';
                 ctx.lineWidth = 2;
                 ctx.setLineDash([8, 8]);
                 ctx.beginPath();
-                ctx.moveTo(this.bridge.x1, this.bridge.y1);
-                ctx.lineTo(this.bridge.x2, this.bridge.y2);
+                ctx.moveTo(bridge.x1, bridge.y1);
+                ctx.lineTo(bridge.x2, bridge.y2);
                 ctx.stroke();
                 ctx.restore();
-            }
+            });
 
             this.stations.forEach(station => {
                 const selected = station.id === this.selectedStationId;
                 const aligned = this.isAligned(station.id);
-                const active = station.connected || aligned;
+                const active = this.bridges.some(bridge =>
+                    bridge.stationAId === station.id || bridge.stationBId === station.id
+                ) || aligned;
                 const color = active ? '#57f287' : selected ? '#ffd166' : '#00f0ff';
 
                 ctx.save();
@@ -236,7 +281,10 @@
                 ctx.restore();
 
                 const error = this.alignmentError(station.id);
-                const alignment = error === null ? 'NO TARGET' :
+                const waitingForTarget = this.stations.length > 2 && this.connectionPair &&
+                    !this.connectionPair.stationBId && this.connectionPair.stationAId === station.id;
+                const alignment = waitingForTarget ? 'SELECT SECOND NODE' :
+                    error === null ? 'NO LINK TARGET' :
                     aligned ? 'ALIGNED' :
                         `${(Math.abs(error) * 180 / Math.PI).toFixed(1)} deg OFF - TURN ${error > 0 ? 'LEFT' : 'RIGHT'}`;
                 renderer.drawText(
@@ -264,6 +312,21 @@
 
         _targetAngle(station, target) {
             return Math.atan2(target.y - station.y, target.x - station.x);
+        }
+
+        _aimPairAtEachOther() {
+            const stationA = this.getStation(this.connectionPair.stationAId);
+            const stationB = this.getStation(this.connectionPair.stationBId);
+            if (!stationA || !stationB) return;
+            stationA.angle = this._targetAngle(stationA, stationB) + 0.12;
+            stationB.angle = this._targetAngle(stationB, stationA) - 0.12;
+        }
+
+        _hasBridgeBetween(stationAId, stationBId) {
+            return this.bridges.some(bridge =>
+                (bridge.stationAId === stationAId && bridge.stationBId === stationBId) ||
+                (bridge.stationAId === stationBId && bridge.stationBId === stationAId)
+            );
         }
 
         _showMessage(message) {

@@ -135,8 +135,9 @@
         id: 2,
         name: "The Magnetic Crisis",
         depth: "680m Below Surface",
-        description: "Severe magnetic flux anomalies destabilize subterranean drill lines. Navigate magnetic interference and volatile crystal nodes.",
+        description: "Link the deep-shaft relays and split a limited cobalt shipment between two extraction chutes.",
         prerequisite: 1,
+        magneticTremors: true,
         tileSize: 32,
         cols: 34,
         rows: 18,
@@ -153,8 +154,22 @@
         stats: {
             requiredCobalt: 8,
             totalCobaltNodes: 8,
+            requiredOre: 6,
             hazardCount: 5
         },
+        theodolites: [
+            { id: 'west-gate', label: 'WEST GATE', x: 256, y: 400, radius: 24 },
+            { id: 'mid-west', label: 'MID-WEST RELAY', x: 512, y: 400, radius: 24 },
+            { id: 'mid-east', label: 'MID-EAST RELAY', x: 576, y: 400, radius: 24 },
+            { id: 'east-gate', label: 'EAST GATE', x: 864, y: 400, radius: 24 },
+            { id: 'upper-west', label: 'UPPER WEST', x: 384, y: 208, radius: 24 },
+            { id: 'upper-east', label: 'UPPER EAST', x: 640, y: 208, radius: 24 }
+        ],
+        oreSource: { x: 160, y: 352 },
+        outputChutes: [
+            { id: 'west-output', label: 'WEST CHUTE', x: 128, y: 280, quota: 3, color: '#ffd166' },
+            { id: 'east-output', label: 'EAST CHUTE', x: 960, y: 280, quota: 3, color: '#00f0ff' }
+        ],
 
         // Twin chasms splitting cavern floor
         chasms: [
