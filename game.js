@@ -17,6 +17,7 @@
             // Core Engine Systems
             this.assetManager = new window.CobaltMine.AssetManager();
             this.renderer = new window.CobaltMine.Renderer(this.canvas, 960, 540);
+            this.cameraPanOffsetX = 0;
             this.input = new window.CobaltMine.InputManager();
             this.gameState = new window.CobaltMine.GameState();
             this.stateManager = new window.CobaltMine.StateManager(this.gameState);
@@ -369,6 +370,7 @@
                         return;
                     }
 
+                    this._updateCameraPan(dt);
                     const cameraTarget = this._getCameraTargetForCurrentLevel();
                     this.renderer.camera.targetX = cameraTarget.x;
                     this.renderer.camera.targetY = cameraTarget.y;
@@ -794,6 +796,7 @@
         }
 
         _centerCameraOnCurrentLevel() {
+            this.cameraPanOffsetX = 0;
             const cameraTarget = this._getCameraTargetForCurrentLevel();
             this.renderer.camera.x = cameraTarget.x;
             this.renderer.camera.y = cameraTarget.y;
@@ -801,13 +804,34 @@
             this.renderer.camera.targetY = this.renderer.camera.y;
         }
 
+        _updateCameraPan(dt) {
+            const direction = Number(this.input.isKeyDown('BracketRight')) -
+                Number(this.input.isKeyDown('BracketLeft'));
+            if (!direction) return;
+
+            const level = this.levelManager.getCurrentLevelData();
+            const spawn = this.levelManager.getPlayerSpawn();
+            const maxCameraX = Math.max(0, level.cols * level.tileSize - this.renderer.virtualWidth);
+            const baseCameraX = Math.min(maxCameraX, Math.max(0, spawn.x - this.renderer.virtualWidth / 3));
+            const minOffsetX = -baseCameraX;
+            const maxOffsetX = maxCameraX - baseCameraX;
+            this.cameraPanOffsetX = Math.max(
+                minOffsetX,
+                Math.min(maxOffsetX, this.cameraPanOffsetX + direction * 360 * dt)
+            );
+        }
+
         _getCameraTargetForCurrentLevel() {
             const level = this.levelManager.getCurrentLevelData();
             const spawn = this.levelManager.getPlayerSpawn();
             const maxCameraX = Math.max(0, level.cols * level.tileSize - this.renderer.virtualWidth);
             const maxCameraY = Math.max(0, level.rows * level.tileSize - this.renderer.virtualHeight);
+            const baseCameraX = Math.min(
+                maxCameraX,
+                Math.max(0, spawn.x - this.renderer.virtualWidth / 3)
+            );
             return {
-                x: Math.min(maxCameraX, Math.max(0, spawn.x - this.renderer.virtualWidth / 3)),
+                x: Math.min(maxCameraX, Math.max(0, baseCameraX + this.cameraPanOffsetX)),
                 y: Math.min(maxCameraY, Math.max(0, spawn.y - this.renderer.virtualHeight / 2))
             };
         }

@@ -11,6 +11,8 @@ const app = Object.assign(Object.create(CobaltMine.CobaltMineApp.prototype), {
         virtualHeight: 540,
         camera: { x: 0, y: 0, targetX: 0, targetY: 0 }
     },
+    cameraPanOffsetX: 0,
+    input: { isKeyDown: () => false },
     levelManager: {
         getCurrentLevelData: () => ({ cols: 38, rows: 19, tileSize: 32 }),
         getPlayerSpawn: () => ({ x: 96, y: 480 })
@@ -28,5 +30,23 @@ app.levelManager.getPlayerSpawn = () => ({ x: 800, y: 480 });
 assert.deepStrictEqual(
     CobaltMine.CobaltMineApp.prototype._getCameraTargetForCurrentLevel.call(app),
     { x: 0, y: 4 }
+);
+
+app.levelManager.getCurrentLevelData = () => ({ cols: 38, rows: 19, tileSize: 32 });
+app.levelManager.getPlayerSpawn = () => ({ x: 96, y: 480 });
+app.input.isKeyDown = code => code === 'BracketRight';
+app._updateCameraPan(1);
+assert.deepStrictEqual(
+    CobaltMine.CobaltMineApp.prototype._getCameraTargetForCurrentLevel.call(app),
+    { x: 256, y: 68 }
+);
+app.input.isKeyDown = () => false;
+app._updateCameraPan(1);
+assert.strictEqual(app.cameraPanOffsetX, 256);
+app.input.isKeyDown = code => code === 'BracketLeft';
+app._updateCameraPan(1);
+assert.deepStrictEqual(
+    CobaltMine.CobaltMineApp.prototype._getCameraTargetForCurrentLevel.call(app),
+    { x: 0, y: 68 }
 );
 console.log('Camera level-bound tests passed.');
