@@ -18,7 +18,8 @@
             this.assetManager = new window.CobaltMine.AssetManager();
             this.renderer = new window.CobaltMine.Renderer(this.canvas, 960, 540);
             this.input = new window.CobaltMine.InputManager();
-            this.stateManager = new window.CobaltMine.StateManager();
+            this.gameState = new window.CobaltMine.GameState();
+            this.stateManager = new window.CobaltMine.StateManager(this.gameState);
 
             // Connect input coordinate conversion with renderer virtual resolution
             this.input.setCoordinateConverter((clientX, clientY) => {
@@ -26,7 +27,7 @@
             });
 
             // Level Manager with Progression System
-            this.levelManager = new window.CobaltMine.LevelManager(this.assetManager, this.renderer);
+            this.levelManager = new window.CobaltMine.LevelManager(this.assetManager, this.renderer, this.gameState);
 
             // Settings & Configuration state
             this.settings = {

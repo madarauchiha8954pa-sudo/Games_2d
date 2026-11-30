@@ -8,11 +8,11 @@
     window.CobaltMine = window.CobaltMine || {};
 
     class LevelManager {
-        constructor(assetManager, renderer) {
+        constructor(assetManager, renderer, gameState = null) {
             this.assetManager = assetManager;
             this.renderer = renderer;
+            this.gameState = gameState || new window.CobaltMine.GameState();
 
-            this.currentLevelId = 1;
             this.currentLevel = null;
             this.worldWidth = 0;
             this.worldHeight = 0;
@@ -27,10 +27,18 @@
 
             // Progression & Level Unlocking System
             this.STORAGE_KEY = 'cobalt_mine_progression_v1';
-            this.maxUnlockedLevel = this._loadSavedProgress();
+            this.gameState.setProgression(this._loadSavedProgress());
 
             // Load initial level metadata
             this.loadLevel(1);
+        }
+
+        get currentLevelId() {
+            return this.gameState.currentLevelId;
+        }
+
+        get maxUnlockedLevel() {
+            return this.gameState.progression.highestUnlockedLevel;
         }
 
         _loadSavedProgress() {
@@ -57,12 +65,15 @@
         }
 
         isLevelUnlocked(levelId) {
-            return levelId <= this.maxUnlockedLevel;
+            return Number.isInteger(levelId) &&
+                levelId >= 1 &&
+                levelId <= this.getLevelCount() &&
+                levelId <= this.maxUnlockedLevel;
         }
 
         unlockLevel(levelId) {
             if (levelId > this.maxUnlockedLevel && levelId <= this.getLevelCount()) {
-                this.maxUnlockedLevel = levelId;
+                this.gameState.setProgression(levelId);
                 this._saveProgress();
                 console.log(`LevelManager: Unlocked Level ${levelId}!`);
                 return true;
@@ -72,6 +83,8 @@
 
         completeCurrentLevel() {
             this.levelCompleted = true;
+            this.gameState.completeCurrentLevel(this.getLevelCount());
+            this._saveProgress();
             const nextLevelId = this.currentLevelId + 1;
             if (nextLevelId <= this.getLevelCount()) {
                 this.unlockLevel(nextLevelId);
@@ -79,14 +92,14 @@
         }
 
         resetProgress() {
-            this.maxUnlockedLevel = 1;
+            this.gameState.resetProgress();
             this._saveProgress();
             this.loadLevel(1);
             console.log('LevelManager: Progression reset to Level 1.');
         }
 
         unlockAllLevels() {
-            this.maxUnlockedLevel = this.getLevelCount();
+            this.gameState.setProgression(this.getLevelCount());
             this._saveProgress();
             console.log('LevelManager: All levels unlocked for testing.');
         }
@@ -102,7 +115,7 @@
                 return false;
             }
 
-            this.currentLevelId = levelId;
+            this.gameState.setCurrentLevel(levelId);
             this.currentLevel = levelDef;
             this.worldWidth = levelDef.cols * levelDef.tileSize;
             this.worldHeight = levelDef.rows * levelDef.tileSize;
@@ -110,6 +123,11 @@
             this.cobaltCollected = 0;
             this.cobaltTotal = levelDef.stats.totalCobaltNodes;
             this.levelCompleted = false;
+            this.gameState.resetObjectives({
+                connected: false,
+                oreDelivered: 0,
+                oreRequired: levelDef.stats.requiredCobalt
+            });
 
             console.log(`LevelManager: Loaded Level ${levelId} - "${levelDef.name}" (${levelDef.depth})`);
             return true;

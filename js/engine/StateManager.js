@@ -21,7 +21,8 @@
     };
 
     class StateManager {
-        constructor() {
+        constructor(gameState = null) {
+            this.gameState = gameState;
             this.states = new Map();
             this.currentState = null;
             this.previousState = null;
@@ -48,7 +49,11 @@
         changeState(newStateName, transitionData = {}) {
             if (!this.states.has(newStateName)) {
                 console.error(`StateManager: State "${newStateName}" does not exist.`);
-                return;
+                return false;
+            }
+
+            if (this.currentState === newStateName) {
+                return true;
             }
 
             if (this.currentState) {
@@ -61,11 +66,15 @@
             this.previousState = this.currentState;
             this.currentState = newStateName;
             this.stateData = transitionData;
+            if (this.gameState) {
+                this.gameState.setStatus(newStateName);
+            }
 
             const nextHandler = this.states.get(this.currentState);
             if (nextHandler && nextHandler.onEnter) {
                 nextHandler.onEnter(this.previousState, transitionData);
             }
+            return true;
         }
 
         is(stateName) {

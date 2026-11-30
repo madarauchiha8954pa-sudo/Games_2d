@@ -1,0 +1,88 @@
+/* Cobalt Mine - Central Game State
+ * Shared campaign, objective, and application status data.
+ */
+(function(window) {
+    'use strict';
+
+    window.CobaltMine = window.CobaltMine || {};
+
+    class GameState {
+        constructor() {
+            this.status = 'BOOT';
+            this.currentLevelId = 1;
+            this.progression = {
+                highestUnlockedLevel: 1,
+                completedLevels: []
+            };
+            this.objectives = {};
+        }
+
+        setStatus(status) {
+            if (typeof status !== 'string' || !status) {
+                throw new TypeError('GameState: status must be a non-empty string.');
+            }
+            this.status = status;
+        }
+
+        setCurrentLevel(levelId) {
+            if (!Number.isInteger(levelId) || levelId < 1) {
+                throw new RangeError('GameState: level ID must be a positive integer.');
+            }
+            this.currentLevelId = levelId;
+        }
+
+        setProgression(highestUnlockedLevel, completedLevels = this.progression.completedLevels) {
+            if (!Number.isInteger(highestUnlockedLevel) || highestUnlockedLevel < 1) {
+                throw new RangeError('GameState: highest unlocked level must be a positive integer.');
+            }
+            this.progression = {
+                highestUnlockedLevel,
+                completedLevels: [...new Set(completedLevels.filter(Number.isInteger))]
+            };
+        }
+
+        resetObjectives(objectives = {}) {
+            this.objectives = { ...objectives };
+        }
+
+        setObjective(name, value) {
+            if (typeof name !== 'string' || !name) {
+                throw new TypeError('GameState: objective name must be a non-empty string.');
+            }
+            this.objectives[name] = value;
+        }
+
+        completeCurrentLevel(maxLevel) {
+            if (!this.progression.completedLevels.includes(this.currentLevelId)) {
+                this.progression.completedLevels.push(this.currentLevelId);
+            }
+            this.progression.highestUnlockedLevel = Math.max(
+                this.progression.highestUnlockedLevel,
+                Math.min(this.currentLevelId + 1, maxLevel)
+            );
+        }
+
+        resetProgress() {
+            this.progression = {
+                highestUnlockedLevel: 1,
+                completedLevels: []
+            };
+            this.currentLevelId = 1;
+            this.resetObjectives();
+        }
+
+        snapshot() {
+            return {
+                status: this.status,
+                currentLevelId: this.currentLevelId,
+                progression: {
+                    highestUnlockedLevel: this.progression.highestUnlockedLevel,
+                    completedLevels: [...this.progression.completedLevels]
+                },
+                objectives: { ...this.objectives }
+            };
+        }
+    }
+
+    window.CobaltMine.GameState = GameState;
+})(window);
