@@ -36,7 +36,7 @@ const transport = new CobaltMine.OreTransportSystem(
 assert.strictEqual(transport.loadLevel(level), true);
 assert.deepStrictEqual(
     transport.ores.map(ore => ore.destinationId),
-    ['west-output', 'west-output', 'west-output', 'east-output', 'east-output', 'east-output']
+    ['west-output', 'east-output', 'west-output', 'east-output', 'west-output', 'east-output']
 );
 const westRoute = transport._buildRoute(transport.outputs[0]);
 const eastRoute = transport._buildRoute(transport.outputs[1]);
@@ -53,6 +53,10 @@ transport._deliver(ore);
 assert.strictEqual(gameState.objectives.oreDelivered, 1);
 assert.strictEqual(gameState.objectives.deliveriesByOutput['west-output'], 1);
 assert.strictEqual(deliveries, 1);
+
+const overQuotaOre = transport.ores[3];
+transport.outputs[1].delivered = transport.outputs[1].quota;
+assert.throws(() => transport._deliver(overQuotaOre), /output quota exceeded/);
 
 const invalidLevel = {
     ...level,

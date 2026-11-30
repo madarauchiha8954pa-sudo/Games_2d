@@ -38,5 +38,11 @@ const transport = new CobaltMine.OreTransportSystem(
 );
 assert.strictEqual(transport.loadLevel(level), true);
 assert.strictEqual(transport.sourceConveyor.id, 'feed-west');
+assert.deepStrictEqual(
+    transport.ores.map(ore => ore.destinationId),
+    ['west-output', 'core-output', 'east-output',
+        'west-output', 'core-output', 'east-output',
+        'west-output', 'core-output', 'east-output']
+);
 assert.strictEqual(transport._buildRoute(transport.outputs[0])[1].isConveyor, true);
 console.log('Level 3 supply network tests passed.');

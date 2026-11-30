@@ -46,6 +46,10 @@ assert.strictEqual(exposed.ore.lost, true);
 assert.strictEqual(exposed.gameState.objectives.oreLost, 1);
 assert.strictEqual(exposed.gameState.objectives.oreLostByOutput['east-output'], 1);
 assert.strictEqual(exposed.gameState.areObjectivesFailed(), true);
+exposed.transport.update(0.1);
+exposed.transport._deliver(exposed.ore);
+assert.strictEqual(exposed.gameState.objectives.oreDelivered, 0);
+assert.strictEqual(exposed.transport.getOutputProgress()[1].delivered, 0);
 
 const secured = createTransport(true);
 secured.transport.update(0.1);

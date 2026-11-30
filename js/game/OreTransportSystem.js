@@ -99,10 +99,20 @@
                 width: level.cols * level.tileSize,
                 height: level.rows * level.tileSize
             };
+            const remainingQuotas = this.outputs.map(output => ({
+                id: output.id,
+                remaining: output.quota
+            }));
             const destinations = [];
-            this.outputs.forEach(output => {
-                for (let count = 0; count < output.quota; count++) destinations.push(output.id);
-            });
+            let destinationIndex = 0;
+            while (destinations.length < required) {
+                const allocation = remainingQuotas[destinationIndex % remainingQuotas.length];
+                destinationIndex++;
+                if (allocation.remaining > 0) {
+                    destinations.push(allocation.id);
+                    allocation.remaining--;
+                }
+            }
             const deliveriesByOutput = {};
             const oreLostByOutput = {};
             const outputQuotas = {};
@@ -151,7 +161,7 @@
             if (frameTime === 0 || !this.source || this.outputs.length === 0) return;
 
             this.ores.forEach(ore => {
-                if (ore.delivered) return;
+                if (ore.delivered || ore.lost) return;
                 if (ore.delay > 0) {
                     ore.delay = Math.max(0, ore.delay - frameTime);
                     return;
@@ -371,7 +381,7 @@
         }
 
         _deliver(ore) {
-            if (ore.delivered) return;
+            if (ore.delivered || ore.lost) return;
             const output = this.outputs.find(candidate => candidate.id === ore.destinationId);
             if (!output) throw new Error(`OreTransportSystem: missing delivery output for "${ore.id}".`);
             if (output.delivered >= output.quota) {
