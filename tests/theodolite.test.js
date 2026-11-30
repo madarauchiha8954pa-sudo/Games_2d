@@ -41,6 +41,9 @@ system.update(0);
 assert.strictEqual(system.bridge.stationAId, 'a');
 assert.strictEqual(system.getBridge(), system.bridge);
 assert.strictEqual(gameState.objectives.connected, true);
+const connectedAngle = system.getStation('a').angle;
+system.adjustAim(1, 1);
+assert.strictEqual(system.getStation('a').angle, connectedAngle);
 assert.strictEqual(system.tryBuildConnection(), false);
 
 input.mouse.x = 500;
@@ -49,5 +52,19 @@ input.activeAction = null;
 system.update(0);
 assert.strictEqual(system.getSelectedStation(), null);
 
+system.loadStations([
+    { id: 'farther', x: 120, y: 90, radius: 30 },
+    { id: 'nearest', x: 125, y: 90, radius: 30 }
+]);
+input.mouse.x = 103;
+input.mouse.justClicked = true;
+system.update(0);
+assert.strictEqual(system.getSelectedStation().id, 'nearest');
+
 assert.throws(() => system.loadStations([{ id: 'bad', x: NaN, y: 0 }]), TypeError);
+assert.throws(() => system.loadStations([
+    { id: 'duplicate', x: 0, y: 0 },
+    { id: 'duplicate', x: 20, y: 0 }
+]), /duplicate station ID/);
+assert.throws(() => system.loadStations([{ id: 'radius', x: 0, y: 0, radius: 0 }]), RangeError);
 console.log('Theodolite station selection tests passed.');

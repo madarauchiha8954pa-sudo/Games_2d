@@ -24,11 +24,19 @@
             if (!Array.isArray(stations)) {
                 throw new TypeError('TheodoliteSystem: stations must be an array.');
             }
+            const stationIds = new Set();
             this.stations = stations.map(station => {
-                if (!station || typeof station.id !== 'string' ||
+                if (!station || typeof station.id !== 'string' || !station.id ||
                     !Number.isFinite(station.x) || !Number.isFinite(station.y)) {
                     throw new TypeError('TheodoliteSystem: each station needs an ID and finite coordinates.');
                 }
+                if (stationIds.has(station.id)) {
+                    throw new Error(`TheodoliteSystem: duplicate station ID "${station.id}".`);
+                }
+                if (station.radius !== undefined && (!Number.isFinite(station.radius) || station.radius <= 0)) {
+                    throw new RangeError(`TheodoliteSystem: station "${station.id}" has an invalid selection radius.`);
+                }
+                stationIds.add(station.id);
                 return { ...station, angle: 0, connected: false };
             });
             this.stations.forEach((station, index) => {
@@ -78,7 +86,7 @@
 
         adjustAim(direction, dt) {
             const station = this.getSelectedStation();
-            if (!station || !Number.isFinite(direction) || !Number.isFinite(dt)) return;
+            if (this.bridge || !station || !Number.isFinite(direction) || !Number.isFinite(dt)) return;
             station.angle = Math.atan2(
                 Math.sin(station.angle + direction * this.aimSpeed * dt),
                 Math.cos(station.angle + direction * this.aimSpeed * dt)
@@ -120,10 +128,17 @@
             if (this.input.mouse.justClicked) {
                 const worldX = this.input.mouse.x + this.renderer.camera.x;
                 const worldY = this.input.mouse.y + this.renderer.camera.y;
-                const station = this.stations.find(candidate =>
-                    Math.hypot(candidate.x - worldX, candidate.y - worldY) <= (candidate.radius || 22)
-                );
-                this.selectedStationId = station ? station.id : null;
+                let selectedStation = null;
+                let nearestDistance = Infinity;
+                this.stations.forEach(candidate => {
+                    const distance = Math.hypot(candidate.x - worldX, candidate.y - worldY);
+                    const radius = candidate.radius || 22;
+                    if (distance <= radius && distance < nearestDistance) {
+                        selectedStation = candidate;
+                        nearestDistance = distance;
+                    }
+                });
+                this.selectedStationId = selectedStation ? selectedStation.id : null;
             }
 
             if (this.getSelectedStation()) {

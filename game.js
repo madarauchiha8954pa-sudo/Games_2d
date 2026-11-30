@@ -817,7 +817,7 @@
                 if (connected) {
                     this.ui.stationStatus.textContent = 'Viaduct online. Ore transport is automatic.';
                 } else if (this.theodoliteSystem.areStationsAligned()) {
-                    this.ui.stationStatus.textContent = 'Both scopes aligned. Press E to build.';
+                    this.ui.stationStatus.textContent = 'Both scopes aligned. Press E/F to build.';
                 } else if (this.theodoliteSystem.getSelectedStation()) {
                     this.ui.stationStatus.textContent = 'Aim the selected scope toward the other station.';
                 } else {
