@@ -49,6 +49,20 @@ assert.deepStrictEqual(
 assert.strictEqual(transport._buildRoute(transport.outputs[0]), null);
 bridges.push({ stationAId: 'west-mid', stationBId: 'upper-west' });
 assert.strictEqual(transport._buildRoute(transport.outputs[0])[1].isConveyor, true);
+bridges.push(
+    { stationAId: 'west-mid', stationBId: 'core-west' },
+    { stationAId: 'core-west', stationBId: 'core-high' },
+    { stationAId: 'core-west', stationBId: 'east-mid' }
+);
+for (let frame = 0; frame < 300 && gameState.objectives.oreDelivered < level.stats.requiredOre; frame++) {
+    transport.update(0.1);
+}
+assert.deepStrictEqual(
+    transport.getOutputProgress().map(output => output.delivered),
+    level.outputChutes.map(output => output.quota)
+);
+assert.strictEqual(gameState.objectives.oreDelivered, level.stats.requiredOre);
+assert.strictEqual(gameState.objectives.oreLost, 0);
 
 const completionState = new CobaltMine.GameState();
 completionState.resetObjectives({
