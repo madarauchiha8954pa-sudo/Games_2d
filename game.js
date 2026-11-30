@@ -807,6 +807,7 @@
             const level = this.levelManager.getCurrentLevelData();
             const multipleStations = level.theodolites && level.theodolites.length > 2;
             const bridges = this.theodoliteSystem.getBridges();
+            const outputProgress = this.oreTransportSystem.getOutputProgress();
             const required = Number.isInteger(objectives.oreRequired) ? objectives.oreRequired : 0;
             const delivered = Number.isInteger(objectives.oreDelivered) ? objectives.oreDelivered : 0;
             const connected = Boolean(objectives.connected);
@@ -820,7 +821,11 @@
                     : `1. Viaduct: ${connected ? 'ONLINE' : 'NOT BUILT'}`;
             }
             if (this.ui.deliveryObjective) {
-                this.ui.deliveryObjective.textContent = `2. Cobalt delivered: ${delivered}/${required}`;
+                this.ui.deliveryObjective.textContent = outputProgress.length > 1
+                    ? `2. Chutes: ${outputProgress.map(output =>
+                        `${output.label} ${output.delivered}/${output.quota}`
+                    ).join(' | ')}`
+                    : `2. Cobalt delivered: ${delivered}/${required}`;
             }
             if (this.ui.oreProgress) {
                 this.ui.oreProgress.max = Math.max(required, 1);

@@ -53,8 +53,14 @@
             { id: 'station-a', label: 'STATION A', x: 384, y: 360, radius: 24 },
             { id: 'station-b', label: 'STATION B', x: 672, y: 360, radius: 24 }
         ],
-        oreSource: { x: 320, y: 360 },
-        outputChute: { x: 832, y: 280 },
+        oreSource: { x: 320, y: 360, stationId: 'station-a' },
+        outputChute: {
+            id: 'output-main',
+            label: 'OUTPUT CHUTE',
+            x: 832,
+            y: 280,
+            stationId: 'station-b'
+        },
 
         // Atmospheric Chasms / Abyssal Pits
         chasms: [
@@ -171,11 +177,10 @@
             { id: 'upper-west', label: 'UPPER WEST', x: 384, y: 208, radius: 24 },
             { id: 'upper-east', label: 'UPPER EAST', x: 640, y: 208, radius: 24 }
         ],
-        oreSource: { x: 160, y: 352 },
-        outputChute: { id: 'west-output', label: 'WEST CHUTE', x: 128, y: 280, color: '#ffd166' },
+        oreSource: { x: 160, y: 352, stationId: 'west-gate' },
         outputChutes: [
-            { id: 'west-output', label: 'WEST CHUTE', x: 128, y: 280, quota: 3, color: '#ffd166' },
-            { id: 'east-output', label: 'EAST CHUTE', x: 960, y: 280, quota: 3, color: '#00f0ff' }
+            { id: 'west-output', label: 'WEST CHUTE', x: 128, y: 280, stationId: 'west-gate', quota: 3, color: '#ffd166' },
+            { id: 'east-output', label: 'EAST CHUTE', x: 960, y: 280, stationId: 'east-gate', quota: 3, color: '#00f0ff' }
         ],
 
         // Twin chasms splitting cavern floor

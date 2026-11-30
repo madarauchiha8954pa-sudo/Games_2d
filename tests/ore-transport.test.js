@@ -17,7 +17,12 @@ const gameState = {
 };
 let bridge = null;
 let deliveries = 0;
-const theodoliteSystem = { getBridge: () => bridge };
+const stations = new Map(CobaltMine.Levels[1].theodolites.map(station => [station.id, station]));
+const theodoliteSystem = {
+    getBridge: () => bridge,
+    getBridges: () => bridge ? [bridge] : [],
+    getStation: id => stations.get(id) || null
+};
 const transport = new CobaltMine.OreTransportSystem(
     new CobaltMine.PhysicsSystem(),
     theodoliteSystem,
@@ -35,7 +40,14 @@ assert.strictEqual(transport.loadLevel(CobaltMine.Levels[1]), true);
 transport.update(1);
 assert.strictEqual(gameState.objectives.oreDelivered, 0);
 
-bridge = { x1: 384, y1: 360, x2: 672, y2: 360 };
+bridge = {
+    stationAId: 'station-a',
+    stationBId: 'station-b',
+    x1: 384,
+    y1: 360,
+    x2: 672,
+    y2: 360
+};
 for (let frame = 0; frame < 10 && transport.ores[0].segmentIndex < 1; frame++) {
     transport.update(0.1);
 }
