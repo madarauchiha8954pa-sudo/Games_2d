@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Cobalt Mine - 2D Canvas Engine</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="gameContainer" class="game-container">
+        <!-- Top Operational HUD -->
+        <header id="gameHeader" class="hud-header">
+            <div class="hud-left">
+                <div class="game-title">
+                    <span class="icon-ore">🔷</span>
+                    <span class="title-text">COBALT MINE</span>
+                </div>
+                <div class="hud-stat">
+                    <span class="stat-label">SHAFT:</span>
+                    <span id="levelNameValue" class="stat-value">L1: The Upper Shafts</span>
+                </div>
+                <div class="hud-stat">
+                    <span class="stat-label">DEPTH:</span>
+                    <span id="depthValue" class="stat-value depth-glow">-150m</span>
+                </div>
+            </div>
+
+            <div class="hud-center">
+                <div class="hud-stat">
+                    <span class="stat-label">SEAMS:</span>
+                    <span id="cobaltValue" class="stat-value cobalt-glow">0/5</span>
+                </div>
+            </div>
+
+            <div class="hud-right">
+                <div class="hud-stat">
+                    <span class="stat-label">STATE:</span>
+                    <span id="stateValue" class="stat-value state-tag">BOOT</span>
+                </div>
+                <div class="hud-stat">
+                    <span class="stat-label">FPS:</span>
+                    <span id="fpsValue" class="stat-value fps-glow">60</span>
+                </div>
+                <div class="hud-actions">
+                    <button id="btnToggleDebug" class="btn-icon" title="Toggle Diagnostics (F3/B)">⚙️</button>
+                    <button id="btnFullscreen" class="btn-icon" title="Toggle Fullscreen">⛶</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main 2D Canvas Viewport -->
+        <main class="canvas-wrapper">
+            <canvas id="gameCanvas" width="960" height="540"></canvas>
+
+            <!-- Diagnostics Float Panel -->
+            <div id="debugPanel" class="debug-panel">
+                <div class="debug-header">ENGINE DIAGNOSTICS</div>
+                <div class="debug-row"><span>Internal Res:</span> <span>960 &times; 540</span></div>
+                <div class="debug-row"><span>Game Loop:</span> <span>rAF Decoupled</span></div>
+                <div class="debug-row"><span>Active Pipeline:</span> <span>Procedural / Canvas</span></div>
+                <div class="debug-row"><span>Audio Engine:</span> <span>WebAudio Synth</span></div>
+                <div class="debug-row"><span>Level Count:</span> <span>3 Configured</span></div>
+            </div>
+
+            <!-- Overlay: Main Menu -->
+            <div id="menuOverlay" class="game-overlay">
+                <div class="overlay-modal">
+                    <div class="modal-badge">DEEP EARTH EXTRACTION INITIATIVE</div>
+                    <h1 class="game-headline">COBALT MINE</h1>
+                    <p class="game-subhead">2D Canvas Engine Architecture &amp; Multi-Level Framework</p>
+
+                    <div class="menu-button-group">
+                        <button id="btnStart" class="btn btn-primary">
+                            <span class="btn-icon-lead">▶</span> START DESCENT
+                        </button>
+                        <button id="btnLevelSelect" class="btn btn-secondary">
+                            <span class="btn-icon-lead">☰</span> SELECT SHAFT (3 LEVELS)
+                        </button>
+                    </div>
+
+                    <div class="engine-features-banner">
+                        <div class="feature-tag">✔ 60 FPS Fixed GameLoop</div>
+                        <div class="feature-tag">✔ Responsive 16:9 Scaler</div>
+                        <div class="feature-tag">✔ Procedural Asset Pipeline</div>
+                        <div class="feature-tag">✔ FSM Architecture</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Overlay: Level Select (3 Levels) -->
+            <div id="levelSelectOverlay" class="game-overlay hidden">
+                <div class="overlay-modal modal-wide">
+                    <h2 class="modal-title">CHOOSE EXTRACTION SHAFT</h2>
+                    <p class="modal-desc">Explore the architecture and environment configuration of all 3 subterranean depth levels.</p>
+
+                    <div class="level-cards-grid">
+                        <!-- Level 1 -->
+                        <div class="level-card active" data-level-id="1">
+                            <div class="level-number">LEVEL 01</div>
+                            <h3 class="level-title">The Upper Shafts</h3>
+                            <div class="level-depth">-150m Below Surface</div>
+                            <p class="level-summary">Shallow industrial galleries with stable rock formations and exposed early cobalt seams.</p>
+                            <div class="level-meta">
+                                <span>✦ 5 Cobalt Veins</span>
+                                <span>✦ Low Hazard</span>
+                                <span>✦ 30x17 Grid</span>
+                            </div>
+                            <button class="btn btn-card">ENTER SHAFT 1</button>
+                        </div>
+
+                        <!-- Level 2 -->
+                        <div class="level-card" data-level-id="2">
+                            <div class="level-number">LEVEL 02</div>
+                            <h3 class="level-title">Deep Crystal Caverns</h3>
+                            <div class="level-depth">-680m Below Surface</div>
+                            <p class="level-summary">Luminescent subterranean cavern network filled with dense crystalline formations and jagged spires.</p>
+                            <div class="level-meta">
+                                <span>✦ 8 Cobalt Veins</span>
+                                <span>✦ Medium Hazard</span>
+                                <span>✦ 34x18 Grid</span>
+                            </div>
+                            <button class="btn btn-card">ENTER SHAFT 2</button>
+                        </div>
+
+                        <!-- Level 3 -->
+                        <div class="level-card" data-level-id="3">
+                            <div class="level-number">LEVEL 03</div>
+                            <h3 class="level-title">The Abyssal Core</h3>
+                            <div class="level-depth">-1,450m Below Surface</div>
+                            <p class="level-summary">Geothermal planetary boundary where hyper-pure radiant cobalt monoliths tower over unstable fault lines.</p>
+                            <div class="level-meta">
+                                <span>✦ 12 Cobalt Veins</span>
+                                <span>✦ High Hazard</span>
+                                <span>✦ 38x19 Grid</span>
+                            </div>
+                            <button class="btn btn-card">ENTER SHAFT 3</button>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button id="btnBackToMenu" class="btn btn-secondary">← BACK TO MAIN MENU</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Overlay: Pause Menu -->
+            <div id="pauseOverlay" class="game-overlay hidden">
+                <div class="overlay-modal">
+                    <h2 class="modal-title">EXTRACTION PAUSED</h2>
+                    <p class="modal-desc">Engine loop is idling. Virtual coordinates and assets remain preserved.</p>
+
+                    <div class="menu-button-group">
+                        <button id="btnResume" class="btn btn-primary">RESUME OPERATION</button>
+                        <button id="btnRestart" class="btn btn-secondary">RESTART SHAFT</button>
+                        <button id="btnQuitToMenu" class="btn btn-secondary">EXIT TO MENU</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer Control Guide -->
+        <footer class="hud-footer">
+            <div class="footer-control"><kbd>ESC</kbd> / <kbd>P</kbd> Pause</div>
+            <div class="footer-control"><kbd>F3</kbd> / <kbd>B</kbd> Toggle Diagnostics</div>
+            <div class="footer-control"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / Arrows View &amp; Staging</div>
+            <div class="footer-control"><kbd>SPACE</kbd> / <kbd>E</kbd> Action Handlers</div>
+        </footer>
+    </div>
+
+    <!-- Modular Engine Scripts (Loaded in dependency order) -->
+    <script src="js/engine/AssetManager.js"></script>
+    <script src="js/engine/InputManager.js"></script>
+    <script src="js/engine/Renderer.js"></script>
+    <script src="js/engine/GameLoop.js"></script>
+    <script src="js/engine/StateManager.js"></script>
+    <script src="js/levels/LevelData.js"></script>
+    <script src="js/levels/LevelManager.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>

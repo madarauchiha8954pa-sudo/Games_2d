@@ -1,0 +1,91 @@
+/* Cobalt Mine - State Manager
+ * Finite State Machine managing high-level application states
+ * (BOOT, MENU, LEVEL_SELECT, PLAYING, PAUSED, LEVEL_COMPLETE, GAME_OVER)
+ */
+(function(window) {
+    'use strict';
+
+    window.CobaltMine = window.CobaltMine || {};
+
+    const GameStates = {
+        BOOT: 'BOOT',
+        MENU: 'MENU',
+        LEVEL_SELECT: 'LEVEL_SELECT',
+        PLAYING: 'PLAYING',
+        PAUSED: 'PAUSED',
+        LEVEL_COMPLETE: 'LEVEL_COMPLETE',
+        GAME_OVER: 'GAME_OVER'
+    };
+
+    class StateManager {
+        constructor() {
+            this.states = new Map();
+            this.currentState = null;
+            this.previousState = null;
+            this.stateData = {};
+        }
+
+        /**
+         * Register state handlers
+         * @param {string} stateName
+         * @param {Object} handlers { onEnter, onExit, update, render }
+         */
+        registerState(stateName, handlers = {}) {
+            this.states.set(stateName, {
+                onEnter: handlers.onEnter || (() => {}),
+                onExit: handlers.onExit || (() => {}),
+                update: handlers.update || (() => {}),
+                render: handlers.render || (() => {})
+            });
+        }
+
+        /**
+         * Transition to new state
+         */
+        changeState(newStateName, transitionData = {}) {
+            if (!this.states.has(newStateName)) {
+                console.error(`StateManager: State "${newStateName}" does not exist.`);
+                return;
+            }
+
+            if (this.currentState) {
+                const currentHandler = this.states.get(this.currentState);
+                if (currentHandler && currentHandler.onExit) {
+                    currentHandler.onExit(newStateName);
+                }
+            }
+
+            this.previousState = this.currentState;
+            this.currentState = newStateName;
+            this.stateData = transitionData;
+
+            const nextHandler = this.states.get(this.currentState);
+            if (nextHandler && nextHandler.onEnter) {
+                nextHandler.onEnter(this.previousState, transitionData);
+            }
+        }
+
+        is(stateName) {
+            return this.currentState === stateName;
+        }
+
+        update(dt) {
+            if (!this.currentState) return;
+            const handler = this.states.get(this.currentState);
+            if (handler && handler.update) {
+                handler.update(dt, this.stateData);
+            }
+        }
+
+        render(dt) {
+            if (!this.currentState) return;
+            const handler = this.states.get(this.currentState);
+            if (handler && handler.render) {
+                handler.render(dt, this.stateData);
+            }
+        }
+    }
+
+    window.CobaltMine.GameStates = GameStates;
+    window.CobaltMine.StateManager = StateManager;
+})(window);
