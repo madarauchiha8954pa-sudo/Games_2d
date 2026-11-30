@@ -46,6 +46,10 @@
             totalCobaltNodes: 5,
             hazardCount: 2
         },
+        theodolites: [
+            { id: 'station-a', label: 'STATION A', x: 384, y: 360, radius: 24 },
+            { id: 'station-b', label: 'STATION B', x: 672, y: 360, radius: 24 }
+        ],
 
         // Atmospheric Chasms / Abyssal Pits
         chasms: [

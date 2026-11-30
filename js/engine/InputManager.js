@@ -16,6 +16,8 @@
             this.mouse = {
                 x: 0,
                 y: 0,
+                worldX: 0,
+                worldY: 0,
                 isDown: false,
                 justClicked: false,
                 rightDown: false
@@ -68,9 +70,13 @@
                     const virtual = this.coordinateConverter(e.clientX, e.clientY);
                     this.mouse.x = virtual.x;
                     this.mouse.y = virtual.y;
+                    this.mouse.worldX = virtual.worldX;
+                    this.mouse.worldY = virtual.worldY;
                 } else {
                     this.mouse.x = e.clientX;
                     this.mouse.y = e.clientY;
+                    this.mouse.worldX = e.clientX;
+                    this.mouse.worldY = e.clientY;
                 }
             });
 

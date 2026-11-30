@@ -29,6 +29,8 @@
 
             // Level Manager with Progression System
             this.levelManager = new window.CobaltMine.LevelManager(this.assetManager, this.renderer, this.gameState);
+            this.theodoliteSystem = new window.CobaltMine.TheodoliteSystem(this.input, this.renderer);
+            this.theodoliteSystem.loadStations(this.levelManager.getCurrentLevelData().theodolites || []);
 
             // Settings & Configuration state
             this.settings = {
@@ -297,6 +299,8 @@
                     if (this.input.isActionJustPressed('debug')) {
                         this.toggleDebug();
                     }
+
+                    this.theodoliteSystem.update(dt);
 
                     // Keep camera centered near spawn point
                     const spawn = this.levelManager.getPlayerSpawn();
@@ -599,6 +603,7 @@
         loadLevel(levelId) {
             const success = this.levelManager.loadLevel(levelId);
             if (success) {
+                this.theodoliteSystem.loadStations(this.levelManager.getCurrentLevelData().theodolites || []);
                 this._centerCameraOnCurrentLevel();
                 this._updateUIDisplay();
                 // Trigger seismic tremor if enabled in settings
@@ -715,6 +720,9 @@
 
             // Render current level geometry, veins, hazards, and portals
             this.levelManager.render(renderer, dt);
+            if (this.stateManager.is(window.CobaltMine.GameStates.PLAYING)) {
+                this.theodoliteSystem.render(renderer);
+            }
 
             // Allow active state to inject custom world drawing
             this.stateManager.render(dt);
