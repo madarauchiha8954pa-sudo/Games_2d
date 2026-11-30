@@ -72,7 +72,15 @@
                 levelNameDisplay: document.getElementById('levelNameValue'),
                 depthDisplay: document.getElementById('depthValue'),
                 cobaltDisplay: document.getElementById('cobaltValue'),
+                cobaltLabel: document.getElementById('cobaltLabel'),
                 scanlineFilter: document.getElementById('scanlineFilter'),
+                gameplayHud: document.getElementById('gameplayHud'),
+                gameplayHudHeading: document.querySelector('.gameplay-hud-heading'),
+                connectionObjective: document.getElementById('connectionObjective'),
+                deliveryObjective: document.getElementById('deliveryObjective'),
+                oreProgress: document.getElementById('oreProgress'),
+                stationStatus: document.getElementById('stationStatus'),
+                gameplayFeedback: document.getElementById('gameplayFeedback'),
 
                 // Overlays
                 menuOverlay: document.getElementById('menuOverlay'),
@@ -693,7 +701,14 @@
                 this.ui.depthDisplay.textContent = currentLevel.depth;
             }
             if (this.ui.cobaltDisplay && currentLevel) {
-                this.ui.cobaltDisplay.textContent = `${this.levelManager.cobaltCollected}/${currentLevel.stats.totalCobaltNodes} Seams`;
+                const objectives = this.gameState.objectives;
+                const oreRequired = objectives.oreRequired;
+                const oreDelivered = objectives.oreDelivered;
+                const hasOreObjective = Number.isInteger(oreRequired) && oreRequired > 0;
+                if (this.ui.cobaltLabel) this.ui.cobaltLabel.textContent = hasOreObjective ? 'ORE:' : 'SEAMS:';
+                this.ui.cobaltDisplay.textContent = hasOreObjective
+                    ? `${oreDelivered || 0}/${oreRequired}`
+                    : `${this.levelManager.cobaltCollected}/${currentLevel.stats.totalCobaltNodes}`;
             }
             if (this.ui.playLevelSubtitle && currentLevel) {
                 this.ui.playLevelSubtitle.textContent = `Target: Shaft 0${currentLevel.id} - ${currentLevel.name}`;
@@ -703,6 +718,48 @@
             }
             if (this.ui.debugClearanceVal) {
                 this.ui.debugClearanceVal.textContent = `Shaft ${maxUnlocked} Max Unlocked`;
+            }
+            this._updateGameplayHud();
+        }
+
+        _updateGameplayHud() {
+            if (!this.ui.gameplayHud) return;
+            const isPlaying = this.stateManager.is(window.CobaltMine.GameStates.PLAYING);
+            this.ui.gameplayHud.classList.toggle('hidden', !isPlaying);
+            if (!isPlaying) return;
+
+            const objectives = this.gameState.objectives;
+            const level = this.levelManager.getCurrentLevelData();
+            const required = Number.isInteger(objectives.oreRequired) ? objectives.oreRequired : 0;
+            const delivered = Number.isInteger(objectives.oreDelivered) ? objectives.oreDelivered : 0;
+            const connected = Boolean(objectives.connected);
+
+            if (this.ui.gameplayHudHeading && level) {
+                this.ui.gameplayHudHeading.textContent = `SHAFT 0${level.id} OBJECTIVES`;
+            }
+            if (this.ui.connectionObjective) {
+                this.ui.connectionObjective.textContent = `1. Viaduct: ${connected ? 'ONLINE' : 'NOT BUILT'}`;
+            }
+            if (this.ui.deliveryObjective) {
+                this.ui.deliveryObjective.textContent = `2. Cobalt delivered: ${delivered}/${required}`;
+            }
+            if (this.ui.oreProgress) {
+                this.ui.oreProgress.max = Math.max(required, 1);
+                this.ui.oreProgress.value = Math.min(delivered, required);
+            }
+            if (this.ui.stationStatus) {
+                if (connected) {
+                    this.ui.stationStatus.textContent = 'Viaduct online. Ore transport is automatic.';
+                } else if (this.theodoliteSystem.areStationsAligned()) {
+                    this.ui.stationStatus.textContent = 'Both scopes aligned. Press E to build.';
+                } else if (this.theodoliteSystem.getSelectedStation()) {
+                    this.ui.stationStatus.textContent = 'Aim the selected scope toward the other station.';
+                } else {
+                    this.ui.stationStatus.textContent = 'Select a glowing station to begin.';
+                }
+            }
+            if (this.ui.gameplayFeedback) {
+                this.ui.gameplayFeedback.textContent = this.theodoliteSystem.message;
             }
         }
 
@@ -720,6 +777,7 @@
             if (this.ui.fpsDisplay) {
                 this.ui.fpsDisplay.textContent = this.loop.fps;
             }
+            this._updateGameplayHud();
 
             // 5. Clear input frame buffer
             this.input.endFrame();

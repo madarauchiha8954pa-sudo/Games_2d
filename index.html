@@ -27,7 +27,7 @@
 
             <div class="hud-center">
                 <div class="hud-stat">
-                    <span class="stat-label">SEAMS:</span>
+                <span id="cobaltLabel" class="stat-label">ORE:</span>
                     <span id="cobaltValue" class="stat-value cobalt-glow">0/5</span>
                 </div>
             </div>
@@ -51,6 +51,19 @@
         <!-- Main 2D Canvas Viewport -->
         <main class="canvas-wrapper">
             <canvas id="gameCanvas" width="960" height="540"></canvas>
+            <section id="gameplayHud" class="gameplay-hud hidden" aria-label="Mission objectives">
+                <div class="gameplay-hud-heading">SHAFT 01 OBJECTIVES</div>
+                <div id="connectionObjective" class="gameplay-objective">Build the laser viaduct</div>
+                <div id="deliveryObjective" class="gameplay-objective">Deliver cobalt ore: 0/3</div>
+                <progress id="oreProgress" class="ore-progress" max="3" value="0" aria-label="Cobalt ore delivered"></progress>
+                <div id="stationStatus" class="gameplay-status">Select a glowing station to begin.</div>
+                <div id="gameplayFeedback" class="gameplay-feedback" aria-live="polite"></div>
+                <div class="gameplay-controls">
+                    <span><kbd>Click</kbd> Select station</span>
+                    <span><kbd>A</kbd>/<kbd>D</kbd> or arrows Aim</span>
+                    <span><kbd>E</kbd>/<kbd>F</kbd> Build viaduct</span>
+                </div>
+            </section>
             <div id="scanlineFilter" class="scanline-overlay hidden"></div>
 
             <!-- Diagnostics Float Panel -->
@@ -221,9 +234,9 @@
                                 <span class="instruction-icon">🎯</span> MISSION DIRECTIVES
                             </div>
                             <ul class="instruction-list">
-                                <li><strong>Extract Cobalt Ore:</strong> Locate and connect pulsating azure cobalt nodes embedded in cavern walls.</li>
-                                <li><strong>Avoid Fracture Spikes:</strong> Jagged mineral spires and unstable crystalline fractures damage mining suits.</li>
-                                <li><strong>Reach Shaft Elevator:</strong> Once cobalt yields are cataloged, reach the pressurized freight elevator.</li>
+                                <li><strong>Align the survey stations:</strong> Select each theodolite and adjust its transit scope until it reads ALIGNED.</li>
+                                <li><strong>Construct the viaduct:</strong> Press E when both stations are aligned, then let the ore feed run.</li>
+                                <li><strong>Deliver the shipment:</strong> Send three cobalt chunks through the viaduct to the output chute.</li>
                             </ul>
                         </div>
 
@@ -232,8 +245,9 @@
                                 <span class="instruction-icon">🎮</span> SURVEY CONTROLS
                             </div>
                             <div class="controls-table">
-                                <div class="control-row"><span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or <kbd>▲</kbd><kbd>◄</kbd><kbd>▼</kbd><kbd>►</kbd></span> <span>Navigate Cavern View</span></div>
-                                <div class="control-row"><span class="keys"><kbd>SPACE</kbd> / <kbd>E</kbd></span> <span>Interact / Mine Seam</span></div>
+                                <div class="control-row"><span class="keys"><kbd>Click</kbd></span> <span>Select a theodolite station</span></div>
+                                <div class="control-row"><span class="keys"><kbd>A</kbd><kbd>D</kbd> / <kbd>◄</kbd><kbd>►</kbd></span> <span>Aim selected transit scope</span></div>
+                                <div class="control-row"><span class="keys"><kbd>E</kbd> / <kbd>F</kbd></span> <span>Build aligned viaduct</span></div>
                                 <div class="control-row"><span class="keys"><kbd>ESC</kbd> / <kbd>P</kbd></span> <span>Pause / Tactical Menu</span></div>
                                 <div class="control-row"><span class="keys"><kbd>F3</kbd> / <kbd>B</kbd></span> <span>Toggle Real-Time Diagnostics</span></div>
                             </div>
@@ -436,8 +450,8 @@
         <footer class="hud-footer">
             <div class="footer-control"><kbd>ESC</kbd> / <kbd>P</kbd> Menu / Pause</div>
             <div class="footer-control"><kbd>F3</kbd> / <kbd>B</kbd> Toggle Diagnostics</div>
-            <div class="footer-control"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / Arrows Staging &amp; Pan</div>
-            <div class="footer-control"><kbd>SPACE</kbd> / <kbd>E</kbd> Action Handlers</div>
+            <div class="footer-control"><kbd>Click</kbd> Select station</div>
+            <div class="footer-control"><kbd>A</kbd>/<kbd>D</kbd> or arrows Aim · <kbd>E</kbd> Build</div>
         </footer>
     </div>
 

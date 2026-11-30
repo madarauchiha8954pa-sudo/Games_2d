@@ -126,7 +126,7 @@
             this.gameState.resetObjectives({
                 connected: false,
                 oreDelivered: 0,
-                oreRequired: levelDef.stats.requiredCobalt
+                oreRequired: levelDef.stats.requiredOre || 0
             });
 
             console.log(`LevelManager: Loaded Level ${levelId} - "${levelDef.name}" (${levelDef.depth})`);
