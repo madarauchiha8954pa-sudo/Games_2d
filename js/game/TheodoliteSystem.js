@@ -7,11 +7,15 @@
     window.CobaltMine = window.CobaltMine || {};
 
     class TheodoliteSystem {
-        constructor(input, renderer) {
+        constructor(input, renderer, gameState = null) {
             this.input = input;
             this.renderer = renderer;
+            this.gameState = gameState;
             this.stations = [];
             this.selectedStationId = null;
+            this.bridge = null;
+            this.message = '';
+            this.messageTimer = 0;
             this.aimSpeed = Math.PI / 3;
             this.alignmentTolerance = Math.PI / 90;
         }
@@ -34,6 +38,8 @@
                 }
             });
             this.selectedStationId = null;
+            this.bridge = null;
+            if (this.gameState) this.gameState.setObjective('connected', false);
         }
 
         getSelectedStation() {
@@ -75,7 +81,38 @@
             );
         }
 
+        tryBuildConnection() {
+            if (this.bridge) {
+                this._showMessage('VIADUCT ALREADY ONLINE');
+                return false;
+            }
+            if (!this.areStationsAligned()) {
+                this._showMessage('ALIGN BOTH STATIONS FIRST');
+                return false;
+            }
+
+            const [stationA, stationB] = this.stations;
+            this.bridge = {
+                stationAId: stationA.id,
+                stationBId: stationB.id,
+                x1: stationA.x,
+                y1: stationA.y,
+                x2: stationB.x,
+                y2: stationB.y,
+                length: Math.hypot(stationB.x - stationA.x, stationB.y - stationA.y)
+            };
+            stationA.connected = true;
+            stationB.connected = true;
+            if (this.gameState) this.gameState.setObjective('connected', true);
+            this._showMessage('LASER VIADUCT ONLINE');
+            return true;
+        }
+
         update(dt) {
+            const frameTime = Number.isFinite(dt) ? Math.min(Math.max(dt, 0), 0.1) : 0;
+            this.messageTimer = Math.max(0, this.messageTimer - frameTime);
+            if (this.messageTimer === 0) this.message = '';
+
             if (this.input.mouse.justClicked) {
                 const worldX = this.input.mouse.x + this.renderer.camera.x;
                 const worldY = this.input.mouse.y + this.renderer.camera.y;
@@ -88,12 +125,44 @@
             if (this.getSelectedStation()) {
                 const direction = Number(this.input.isActionActive('aim_right')) -
                     Number(this.input.isActionActive('aim_left'));
-                this.adjustAim(direction, Math.min(Math.max(dt, 0), 0.1));
+                this.adjustAim(direction, frameTime);
+            }
+
+            if (this.input.isActionJustPressed('interact')) {
+                this.tryBuildConnection();
             }
         }
 
         render(renderer) {
             const ctx = renderer.ctx;
+            if (this.bridge) {
+                ctx.save();
+                ctx.lineCap = 'round';
+                ctx.strokeStyle = 'rgba(0, 240, 255, 0.28)';
+                ctx.lineWidth = 18;
+                ctx.shadowColor = '#00f0ff';
+                ctx.shadowBlur = 18;
+                ctx.beginPath();
+                ctx.moveTo(this.bridge.x1, this.bridge.y1);
+                ctx.lineTo(this.bridge.x2, this.bridge.y2);
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+                ctx.strokeStyle = '#00f0ff';
+                ctx.lineWidth = 7;
+                ctx.beginPath();
+                ctx.moveTo(this.bridge.x1, this.bridge.y1);
+                ctx.lineTo(this.bridge.x2, this.bridge.y2);
+                ctx.stroke();
+                ctx.strokeStyle = '#e6fdff';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([8, 8]);
+                ctx.beginPath();
+                ctx.moveTo(this.bridge.x1, this.bridge.y1);
+                ctx.lineTo(this.bridge.x2, this.bridge.y2);
+                ctx.stroke();
+                ctx.restore();
+            }
+
             this.stations.forEach(station => {
                 const selected = station.id === this.selectedStationId;
                 const aligned = this.isAligned(station.id);
@@ -168,10 +237,19 @@
                     'center'
                 );
             });
+
+            if (this.messageTimer > 0) {
+                renderer.drawText(this.message, 480, 28, 'bold 14px monospace', '#ffd166', 'center');
+            }
         }
 
         _targetAngle(station, target) {
             return Math.atan2(target.y - station.y, target.x - station.x);
+        }
+
+        _showMessage(message) {
+            this.message = message;
+            this.messageTimer = 2;
         }
     }
 

@@ -29,7 +29,11 @@
 
             // Level Manager with Progression System
             this.levelManager = new window.CobaltMine.LevelManager(this.assetManager, this.renderer, this.gameState);
-            this.theodoliteSystem = new window.CobaltMine.TheodoliteSystem(this.input, this.renderer);
+            this.theodoliteSystem = new window.CobaltMine.TheodoliteSystem(
+                this.input,
+                this.renderer,
+                this.gameState
+            );
             this.theodoliteSystem.loadStations(this.levelManager.getCurrentLevelData().theodolites || []);
 
             // Settings & Configuration state
