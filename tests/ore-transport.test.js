@@ -33,7 +33,9 @@ let tremorActive = false;
 transport.setTremorSystem({
     getOreOffset(index) {
         return tremorActive && index === 0 ? { x: 3, y: 2 } : { x: 0, y: 0 };
-    }
+    },
+    isActive: () => tremorActive,
+    isSurgeSecured: () => false
 });
 
 assert.strictEqual(transport.loadLevel(CobaltMine.Levels[1]), true);

@@ -16,6 +16,8 @@
             this.warningDuration = 3;
             this.activeDuration = 1.5;
             this.oreDisplacement = 4;
+            this.nextSurgeSecured = false;
+            this.activeSurgeSecured = false;
         }
 
         loadLevel(level) {
@@ -34,6 +36,8 @@
             this.phase = 'idle';
             this.timer = this.interval;
             this.activeElapsed = 0;
+            this.nextSurgeSecured = false;
+            this.activeSurgeSecured = false;
         }
 
         update(dt) {
@@ -52,21 +56,34 @@
                 this.phase = 'active';
                 this.timer = this.activeDuration;
                 this.activeElapsed = 0;
+                this.activeSurgeSecured = this.nextSurgeSecured;
+                this.nextSurgeSecured = false;
                 return true;
             }
 
             this.phase = 'idle';
             this.timer = this.interval;
             this.activeElapsed = 0;
+            this.activeSurgeSecured = false;
             return false;
+        }
+
+        secureNextSurge() {
+            if (!this.enabled || this.phase !== 'warning' || this.nextSurgeSecured) return false;
+            this.nextSurgeSecured = true;
+            return true;
         }
 
         isActive() {
             return this.enabled && this.phase === 'active';
         }
 
+        isSurgeSecured() {
+            return this.isActive() && this.activeSurgeSecured;
+        }
+
         getOreOffset(oreIndex) {
-            if (!this.isActive()) return { x: 0, y: 0 };
+            if (!this.isActive() || this.activeSurgeSecured) return { x: 0, y: 0 };
             const seed = Number.isFinite(oreIndex) ? oreIndex * 0.73 : 0;
             return {
                 x: Math.sin(this.activeElapsed * 9 + seed) * this.oreDisplacement,
@@ -77,9 +94,15 @@
         getStatus() {
             if (!this.enabled) return '';
             if (this.phase === 'warning') {
-                return `MAGNETIC SURGE IN ${this.timer.toFixed(1)}s - SECURE THE FEED`;
+                return this.nextSurgeSecured
+                    ? `FEED SECURED - SURGE IN ${this.timer.toFixed(1)}s`
+                    : `MAGNETIC SURGE IN ${this.timer.toFixed(1)}s - PRESS SPACE TO SECURE FEED`;
             }
-            if (this.phase === 'active') return 'MAGNETIC SURGE ACTIVE - ORE MAY DRIFT';
+            if (this.phase === 'active') {
+                return this.activeSurgeSecured
+                    ? 'MAGNETIC SURGE ACTIVE - FEED SECURED'
+                    : 'MAGNETIC SURGE ACTIVE - FEED AT RISK';
+            }
             return `NEXT MAGNETIC SURGE IN ${Math.ceil(this.timer)}s`;
         }
     }

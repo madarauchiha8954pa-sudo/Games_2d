@@ -104,6 +104,10 @@
                 pauseOverlay: document.getElementById('pauseOverlay'),
                 debugPanel: document.getElementById('debugPanel'),
                 debugClearanceVal: document.getElementById('debugClearanceVal'),
+                levelFailedOverlay: document.getElementById('levelFailedOverlay'),
+                failureStats: document.getElementById('failureStats'),
+                btnRetryAfterFailure: document.getElementById('btnRetryAfterFailure'),
+                btnFailureToMenu: document.getElementById('btnFailureToMenu'),
 
                 // Main Menu Action Buttons
                 btnPlay: document.getElementById('btnPlay'),
@@ -143,6 +147,9 @@
                 btnRestart: document.getElementById('btnRestart'),
                 btnQuitToMenu: document.getElementById('btnQuitToMenu'),
                 levelCompleteOverlay: document.getElementById('levelCompleteOverlay'),
+                completionBadge: document.getElementById('completionBadge'),
+                completionTitle: document.getElementById('completionTitle'),
+                completionDescription: document.getElementById('completionDescription'),
                 completionStats: document.getElementById('completionStats'),
                 btnContinueAfterLevel: document.getElementById('btnContinueAfterLevel'),
                 btnCompletionToMenu: document.getElementById('btnCompletionToMenu'),
@@ -340,6 +347,9 @@
                         this.toggleDebug();
                     }
 
+                    if (this.input.isActionJustPressed('stabilize')) {
+                        this.magneticTremorSystem.secureNextSurge();
+                    }
                     const tremorStarted = this.magneticTremorSystem.update(dt);
                     if (tremorStarted && this.settings.screenShake) {
                         this.renderer.triggerShake(4, 0.3);
@@ -347,6 +357,10 @@
                     this.theodoliteSystem.update(dt);
                     this.oreTransportSystem.update(dt);
                     this.tutorialSystem.update(dt);
+                    if (this.gameState.areObjectivesFailed()) {
+                        this.stateManager.changeState(States.LEVEL_FAILED);
+                        return;
+                    }
                     if (this.gameState.areObjectivesComplete()) {
                         this.levelManager.completeCurrentLevel();
                         this.stateManager.changeState(States.LEVEL_COMPLETE);
@@ -381,14 +395,53 @@
                     this._showOverlay('levelCompleteOverlay');
                     this._refreshLevelSelectUI();
                     this._updateUIDisplay();
+                    const level = this.levelManager.getCurrentLevelData();
+                    if (this.ui.completionBadge) {
+                        this.ui.completionBadge.textContent = `SHAFT 0${level.id} SECURED`;
+                    }
+                    if (this.ui.completionTitle) {
+                        this.ui.completionTitle.textContent = level.id === 2
+                            ? 'SUPPLY NETWORK STABLE'
+                            : 'CONNECTION COMPLETE';
+                    }
+                    if (this.ui.completionDescription) {
+                        this.ui.completionDescription.textContent = level.id === 2
+                            ? 'Both cobalt output quotas are filled and the extraction network is online.'
+                            : 'The laser viaduct is stable and the cobalt shipment reached the output chute.';
+                    }
                     if (this.ui.completionStats) {
                         const objectives = this.gameState.objectives;
-                        this.ui.completionStats.textContent =
-                            `Viaduct online · ${objectives.oreDelivered}/${objectives.oreRequired} cobalt delivered`;
+                        const outputProgress = this.oreTransportSystem.getOutputProgress();
+                        const outputSummary = outputProgress.length > 1
+                            ? outputProgress.map(output =>
+                                `${output.label} ${output.delivered}/${output.quota}`
+                            ).join(' · ')
+                            : `${objectives.oreDelivered}/${objectives.oreRequired} cobalt delivered`;
+                        this.ui.completionStats.textContent = `Viaduct online · ${outputSummary}`;
                     }
                 },
                 onExit: () => {
                     this._hideOverlay('levelCompleteOverlay');
+                },
+                update: () => {
+                    if (this.input.isActionJustPressed('pause')) {
+                        this.stateManager.changeState(States.MENU);
+                    }
+                }
+            });
+
+            this.stateManager.registerState(States.LEVEL_FAILED, {
+                onEnter: () => {
+                    this._showOverlay('levelFailedOverlay');
+                    if (this.ui.failureStats) {
+                        const lost = this.gameState.objectives.oreLost || 0;
+                        this.ui.failureStats.textContent =
+                            `${lost} cobalt chunk${lost === 1 ? '' : 's'} lost. The output quotas cannot be met.`;
+                    }
+                    this._updateUIDisplay();
+                },
+                onExit: () => {
+                    this._hideOverlay('levelFailedOverlay');
                 },
                 update: () => {
                     if (this.input.isActionJustPressed('pause')) {
@@ -647,6 +700,21 @@
                 });
             }
 
+            if (this.ui.btnRetryAfterFailure) {
+                this.ui.btnRetryAfterFailure.addEventListener('click', () => {
+                    this.assetManager.playSynthesizedSound('ui_click');
+                    this.loadLevel(this.levelManager.currentLevelId);
+                    this.stateManager.changeState(window.CobaltMine.GameStates.PLAYING);
+                });
+            }
+
+            if (this.ui.btnFailureToMenu) {
+                this.ui.btnFailureToMenu.addEventListener('click', () => {
+                    this.assetManager.playSynthesizedSound('ui_back');
+                    this.stateManager.changeState(window.CobaltMine.GameStates.MENU);
+                });
+            }
+
             // 7. HEADER HUD BUTTONS
             if (this.ui.btnToggleDebug) {
                 this.ui.btnToggleDebug.addEventListener('click', () => {
@@ -756,7 +824,8 @@
                 'settingsOverlay',
                 'creditsOverlay',
                 'pauseOverlay',
-                'levelCompleteOverlay'
+                'levelCompleteOverlay',
+                'levelFailedOverlay'
             ].forEach(id => {
                 this._hideOverlay(id);
             });

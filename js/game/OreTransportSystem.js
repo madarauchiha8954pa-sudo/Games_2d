@@ -25,7 +25,9 @@
         }
 
         setTremorSystem(tremorSystem) {
-            if (!tremorSystem || typeof tremorSystem.getOreOffset !== 'function') {
+            if (!tremorSystem || typeof tremorSystem.getOreOffset !== 'function' ||
+                typeof tremorSystem.isActive !== 'function' ||
+                typeof tremorSystem.isSurgeSecured !== 'function') {
                 throw new TypeError('OreTransportSystem: a magnetic tremor system is required.');
             }
             this.tremorSystem = tremorSystem;
@@ -83,8 +85,12 @@
                 for (let count = 0; count < output.quota; count++) destinations.push(output.id);
             });
             const deliveriesByOutput = {};
+            const oreLostByOutput = {};
+            const outputQuotas = {};
             this.outputs.forEach(output => {
                 deliveriesByOutput[output.id] = 0;
+                oreLostByOutput[output.id] = 0;
+                outputQuotas[output.id] = output.quota;
             });
             this.ores = Array.from({ length: required }, (_, index) => ({
                 id: `ore-${index + 1}`,
@@ -103,8 +109,11 @@
             this.gameState.resetObjectives({
                 ...this.gameState.objectives,
                 oreDelivered: 0,
+                oreLost: 0,
                 oreRequired: required,
-                deliveriesByOutput
+                deliveriesByOutput,
+                oreLostByOutput,
+                outputQuotas
             });
             return true;
         }
@@ -157,6 +166,12 @@
                 const nextOffset = target.isBridge && this.tremorSystem
                     ? this.tremorSystem.getOreOffset(ore.index)
                     : { x: 0, y: 0 };
+                if (target.isBridge && this.tremorSystem && this.tremorSystem.isActive() &&
+                    !this.tremorSystem.isSurgeSecured() &&
+                    Math.hypot(nextOffset.x, nextOffset.y) >= this.oreSize / 2) {
+                    this._lose(ore);
+                    return;
+                }
                 const moveX = dx / length * distance + nextOffset.x - ore.tremorOffsetX;
                 const moveY = dy / length * distance + nextOffset.y - ore.tremorOffsetY;
                 const body = {
@@ -306,7 +321,7 @@
             }
 
             this.ores.forEach(ore => {
-                if (ore.delivered || ore.delay > 0) return;
+                if (ore.delivered || ore.lost || ore.delay > 0) return;
                 ctx.save();
                 ctx.fillStyle = '#26d9ff';
                 ctx.strokeStyle = '#d6fbff';
@@ -342,6 +357,19 @@
             };
             this.gameState.setObjective('deliveriesByOutput', deliveriesByOutput);
             this.onDelivery(ore);
+        }
+
+        _lose(ore) {
+            if (ore.delivered || ore.lost) return;
+            ore.lost = true;
+            ore.tremorOffsetX = 0;
+            ore.tremorOffsetY = 0;
+            this.gameState.setObjective('oreLost', (this.gameState.objectives.oreLost || 0) + 1);
+            const oreLostByOutput = {
+                ...this.gameState.objectives.oreLostByOutput,
+                [ore.destinationId]: (this.gameState.objectives.oreLostByOutput[ore.destinationId] || 0) + 1
+            };
+            this.gameState.setObjective('oreLostByOutput', oreLostByOutput);
         }
     }
 

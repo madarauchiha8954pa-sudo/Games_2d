@@ -36,6 +36,7 @@
                 aim_left: ['ArrowLeft', 'KeyA'],
                 aim_right: ['ArrowRight', 'KeyD'],
                 jump: ['Space', 'KeyW', 'ArrowUp'],
+                stabilize: ['Space'],
                 interact: ['KeyE', 'KeyF'],
                 pause: ['Escape', 'KeyP'],
                 debug: ['F3', 'KeyB']

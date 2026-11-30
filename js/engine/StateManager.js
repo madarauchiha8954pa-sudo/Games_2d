@@ -1,6 +1,6 @@
 /* Cobalt Mine - State Manager
  * Finite State Machine managing high-level application states
- * (BOOT, MENU, LEVEL_SELECT, PLAYING, PAUSED, LEVEL_COMPLETE, GAME_OVER)
+ * (BOOT, MENU, LEVEL_SELECT, PLAYING, PAUSED, LEVEL_COMPLETE, LEVEL_FAILED)
  */
 (function(window) {
     'use strict';
@@ -17,6 +17,7 @@
         PLAYING: 'PLAYING',
         PAUSED: 'PAUSED',
         LEVEL_COMPLETE: 'LEVEL_COMPLETE',
+        LEVEL_FAILED: 'LEVEL_FAILED',
         GAME_OVER: 'GAME_OVER'
     };
 

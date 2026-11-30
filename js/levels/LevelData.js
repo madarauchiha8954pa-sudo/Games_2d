@@ -148,7 +148,7 @@
             interval: 16,
             warningDuration: 3,
             activeDuration: 1.5,
-            oreDisplacement: 4
+            oreDisplacement: 8
         },
         tileSize: 32,
         cols: 34,

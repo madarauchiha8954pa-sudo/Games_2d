@@ -8,6 +8,7 @@ const level = global.CobaltMine.Levels[2];
 assert.strictEqual(global.CobaltMine.Levels[1].magneticTremors, false);
 assert.strictEqual(level.magneticTremors, true);
 assert.ok(level.magneticTremorSettings.warningDuration >= 2);
+assert.ok(level.magneticTremorSettings.oreDisplacement > 7);
 assert.strictEqual(level.oreSource.stationId, 'west-gate');
 assert.strictEqual(level.outputChutes[0].stationId, 'west-gate');
 assert.strictEqual(level.theodolites.length, 6);
