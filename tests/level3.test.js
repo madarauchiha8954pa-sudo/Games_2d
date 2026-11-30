@@ -19,9 +19,10 @@ assert.ok(level.theodolites.length >= 6);
 assert.strictEqual(level.magneticTremors, true);
 
 const stations = new Map(level.theodolites.map(station => [station.id, station]));
+const bridges = [];
 const theodoliteSystem = {
     getStation: id => stations.get(id) || null,
-    getBridges: () => [{ stationAId: 'west-mid', stationBId: 'upper-west' }]
+    getBridges: () => bridges
 };
 const gameState = {
     objectives: {},
@@ -45,6 +46,8 @@ assert.deepStrictEqual(
         'west-output', 'core-output', 'east-output',
         'west-output', 'core-output', 'east-output']
 );
+assert.strictEqual(transport._buildRoute(transport.outputs[0]), null);
+bridges.push({ stationAId: 'west-mid', stationBId: 'upper-west' });
 assert.strictEqual(transport._buildRoute(transport.outputs[0])[1].isConveyor, true);
 
 const completionState = new CobaltMine.GameState();

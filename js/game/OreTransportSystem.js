@@ -19,6 +19,9 @@
             this.outputs = [];
             this.multipleOutputs = false;
             this.sourceConveyor = null;
+            this.routeCache = new Map();
+            this.routeGraph = null;
+            this.routeGraphLength = -1;
             this.solids = [];
             this.bounds = { width: 0, height: 0 };
             this.speed = 100;
@@ -41,6 +44,9 @@
             this.outputs = [];
             this.multipleOutputs = false;
             this.sourceConveyor = null;
+            this.routeCache.clear();
+            this.routeGraph = null;
+            this.routeGraphLength = -1;
             this.solids = [];
             if (!level || !level.oreSource) return false;
 
@@ -239,7 +245,7 @@
         }
 
         _buildRoute(output) {
-            const stationPath = this._findStationPath(this.source.stationId, output.stationId);
+            const stationPath = this._getStationPath(this.source.stationId, output.stationId);
             if (!stationPath) return null;
             const route = [{ x: this.source.x, y: this.source.y, isBridge: false }];
             const firstStation = stationPath[0].station;
@@ -261,11 +267,25 @@
             return route;
         }
 
-        _findStationPath(startId, destinationId) {
+        _getStationPath(startId, destinationId) {
+            const bridges = this.theodoliteSystem.getBridges();
+            if (bridges !== this.routeGraph || bridges.length !== this.routeGraphLength) {
+                this.routeCache.clear();
+                this.routeGraph = bridges;
+                this.routeGraphLength = bridges.length;
+            }
+
+            const key = `${startId}\u0000${destinationId}`;
+            if (this.routeCache.has(key)) return this.routeCache.get(key);
+            const path = this._findStationPath(startId, destinationId, bridges);
+            this.routeCache.set(key, path);
+            return path;
+        }
+
+        _findStationPath(startId, destinationId, bridges) {
             const previousStation = new Map([[startId, null]]);
             const bridgeToStation = new Map();
             const queue = [startId];
-            const bridges = this.theodoliteSystem.getBridges();
 
             while (queue.length > 0) {
                 const currentId = queue.shift();
@@ -307,7 +327,7 @@
             ctx.setLineDash([5, 7]);
             ctx.beginPath();
             this.outputs.forEach(output => {
-                const stationPath = this._findStationPath(this.source.stationId, output.stationId);
+                const stationPath = this._getStationPath(this.source.stationId, output.stationId);
                 if (!stationPath) return;
                 const firstStation = stationPath[0].station;
                 const lastStation = stationPath[stationPath.length - 1].station;
