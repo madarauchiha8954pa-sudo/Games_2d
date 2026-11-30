@@ -32,6 +32,8 @@
                 move_right: ['ArrowRight', 'KeyD'],
                 move_up: ['ArrowUp', 'KeyW'],
                 move_down: ['ArrowDown', 'KeyS'],
+                aim_left: ['ArrowLeft', 'KeyA'],
+                aim_right: ['ArrowRight', 'KeyD'],
                 jump: ['Space', 'KeyW', 'ArrowUp'],
                 interact: ['KeyE', 'KeyF'],
                 pause: ['Escape', 'KeyP'],
