@@ -20,6 +20,7 @@
             this.input = new window.CobaltMine.InputManager();
             this.gameState = new window.CobaltMine.GameState();
             this.stateManager = new window.CobaltMine.StateManager(this.gameState);
+            this.physics = new window.CobaltMine.PhysicsSystem();
 
             // Connect input coordinate conversion with renderer virtual resolution
             this.input.setCoordinateConverter((clientX, clientY) => {
