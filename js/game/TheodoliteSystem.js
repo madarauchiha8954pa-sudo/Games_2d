@@ -175,11 +175,16 @@
                 });
                 this.selectedStationId = selectedStation ? selectedStation.id : null;
                 if (selectedStation && this.stations.length > 2) {
-                    if (!this.connectionPair || this.connectionPair.stationBId) {
+                    if (!this.connectionPair) {
                         this.connectionPair = { stationAId: selectedStation.id, stationBId: null };
-                    } else if (this.connectionPair.stationAId !== selectedStation.id) {
+                    } else if (!this.connectionPair.stationBId &&
+                        this.connectionPair.stationAId !== selectedStation.id) {
                         this.connectionPair.stationBId = selectedStation.id;
                         this._aimPairAtEachOther();
+                    } else if (this.connectionPair.stationBId &&
+                        selectedStation.id !== this.connectionPair.stationAId &&
+                        selectedStation.id !== this.connectionPair.stationBId) {
+                        this.connectionPair = { stationAId: selectedStation.id, stationBId: null };
                     }
                 }
             }
