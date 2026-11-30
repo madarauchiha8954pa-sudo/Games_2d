@@ -1,6 +1,6 @@
 /* Cobalt Mine - Level Manager
- * Manages loading, level transitions, level queries,
- * and environment rendering for all three mine depths.
+ * Manages loading, level transitions, progression tracking,
+ * and integrated subterranean environment rendering across all three shafts.
  */
 (function(window) {
     'use strict';
@@ -17,7 +17,10 @@
             this.worldWidth = 0;
             this.worldHeight = 0;
 
-            // Level State Tracking (Architecture for future gameplay)
+            // Shared Subterranean Environment Renderer
+            this.envRenderer = new window.CobaltMine.EnvironmentRenderer();
+
+            // Level State Tracking
             this.cobaltCollected = 0;
             this.cobaltTotal = 0;
             this.levelCompleted = false;
@@ -26,7 +29,7 @@
             this.STORAGE_KEY = 'cobalt_mine_progression_v1';
             this.maxUnlockedLevel = this._loadSavedProgress();
 
-            // Load initial level metadata (default to highest unlocked level or level 1)
+            // Load initial level metadata
             this.loadLevel(1);
         }
 
@@ -140,8 +143,15 @@
             return this.currentLevel ? { ...this.currentLevel.exitPoint } : { x: 100, y: 100 };
         }
 
+        update(dt) {
+            // Update environment animations, particles, conveyors, and machinery
+            if (this.envRenderer) {
+                this.envRenderer.update(dt);
+            }
+        }
+
         /**
-         * Render the static and decorative level geometry
+         * Render the rich shared subterranean environment
          */
         render(renderer, dt) {
             if (!this.currentLevel) return;
@@ -149,34 +159,34 @@
             const ctx = renderer.ctx;
             const lvl = this.currentLevel;
             const tileSize = lvl.tileSize;
+            const env = this.envRenderer;
 
             const rockImg = this.assetManager.getImage('rock_tile');
-            const dirtImg = this.assetManager.getImage('dirt_tile');
-            const oreImg = this.assetManager.getImage('cobalt_ore');
             const hazardImg = this.assetManager.getImage('hazard_crystal');
             const portalImg = this.assetManager.getImage('exit_portal');
 
-            // 1. Draw Background Cavern Dirt
-            for (let r = 0; r < lvl.rows; r++) {
-                for (let c = 0; c < lvl.cols; c++) {
-                    const x = c * tileSize;
-                    const y = r * tileSize;
-                    if (dirtImg) {
-                        renderer.drawSprite(dirtImg, x, y, tileSize, tileSize);
-                    } else {
-                        renderer.drawRect(x, y, tileSize, tileSize, lvl.theme.dirtColor);
-                    }
-                }
+            // 1. Draw Layered Parallax Rocky Cavern Background
+            env.drawRockyBackground(ctx, renderer.camera, this.worldWidth, this.worldHeight, lvl.theme);
+
+            // 2. Draw Bottomless Chasms & Geothermal Abyss Pits
+            if (lvl.chasms) {
+                lvl.chasms.forEach(chasm => {
+                    env.drawChasm(ctx, chasm.x, chasm.y, chasm.width, chasm.height, {
+                        isGeothermal: chasm.isGeothermal,
+                        theme: lvl.theme,
+                        hasBarrier: chasm.hasBarrier
+                    });
+                });
             }
 
-            // 2. Draw Solid Rock Architecture
+            // 3. Draw Solid Cavern Rock Strata
             for (let r = 0; r < lvl.rows; r++) {
                 for (let c = 0; c < lvl.cols; c++) {
                     const tileType = lvl.map[r][c];
                     const x = c * tileSize;
                     const y = r * tileSize;
 
-                    if (tileType === 1) { // Rock Wall
+                    if (tileType === 1) { // Solid Rock Wall
                         if (rockImg) {
                             renderer.drawSprite(rockImg, x, y, tileSize, tileSize);
                         } else {
@@ -186,27 +196,45 @@
                 }
             }
 
-            // 3. Draw Cobalt Ore Veins
-            if (lvl.cobaltNodes) {
-                lvl.cobaltNodes.forEach(node => {
-                    if (oreImg) {
-                        renderer.drawSprite(oreImg, node.x, node.y, tileSize, tileSize);
-                    } else {
-                        renderer.drawRect(node.x, node.y, tileSize, tileSize, '#00f0ff');
-                    }
-
-                    // Pulsing ambient glow
-                    const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 300 + node.x);
-                    ctx.save();
-                    ctx.fillStyle = lvl.theme.glowColor;
-                    ctx.beginPath();
-                    ctx.arc(node.x + tileSize / 2, node.y + tileSize / 2, tileSize * (0.8 + 0.2 * pulse), 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.restore();
+            // 4. Draw Mining Structures (Bulkhead Arches, Pipe Conduits, Lamps, Towers)
+            if (lvl.structures) {
+                lvl.structures.forEach(struct => {
+                    env.drawMiningStructure(ctx, struct.x, struct.y, struct.type, struct);
                 });
             }
 
-            // 4. Draw Hazards
+            // 5. Draw Heavy Industrial Grated Platforms & Catwalks
+            if (lvl.platforms) {
+                lvl.platforms.forEach(plat => {
+                    env.drawIndustrialPlatform(ctx, plat.x, plat.y, plat.width, plat.height, plat);
+                });
+            }
+
+            // 6. Draw Animated Conveyor Belts Carrying Ore Chunks
+            if (lvl.conveyors) {
+                lvl.conveyors.forEach(conv => {
+                    env.drawConveyorBelt(ctx, conv.x, conv.y, conv.width, conv.height, conv);
+                });
+            }
+
+            // 7. Draw Industrial Machinery (Drills, Crushers, Reactors, Turbines)
+            if (lvl.machinery) {
+                lvl.machinery.forEach(mach => {
+                    env.drawMachinery(ctx, mach.x, mach.y, mach.type, mach);
+                });
+            }
+
+            // 8. Draw Glowing Blue Cobalt Deposits & Monoliths
+            if (lvl.cobaltNodes) {
+                lvl.cobaltNodes.forEach(node => {
+                    env.drawCobaltDeposit(ctx, node.x, node.y, node.size || 32, {
+                        isMonolith: node.isMonolith,
+                        purity: node.purity
+                    });
+                });
+            }
+
+            // 9. Draw Hazardous Crystal Spikes & Vents
             if (lvl.hazards) {
                 lvl.hazards.forEach(hazard => {
                     if (hazardImg) {
@@ -217,7 +245,7 @@
                 });
             }
 
-            // 5. Draw Shaft Elevator / Exit Portal
+            // 10. Draw Shaft Elevator / Exit Portal
             if (lvl.exitPoint) {
                 if (portalImg) {
                     renderer.drawSprite(portalImg, lvl.exitPoint.x - 8, lvl.exitPoint.y - 16, 48, 48);
@@ -226,7 +254,7 @@
                 }
             }
 
-            // 6. Draw Player Spawn Point Indicator Marker (Architecture Staging)
+            // 11. Draw Player Spawn Point Indicator Marker
             if (lvl.playerSpawn) {
                 const spawn = lvl.playerSpawn;
                 const minerImg = this.assetManager.getImage('miner');
@@ -245,6 +273,9 @@
                 ctx.strokeRect(spawn.x - 4, spawn.y - 4, tileSize + 8, tileSize + 8);
                 ctx.restore();
             }
+
+            // 12. Draw Atmospheric Drifting Particles & Cobalt Spores
+            env.drawAtmosphericParticles(ctx, renderer.camera, renderer.virtualWidth, renderer.virtualHeight);
         }
     }
 

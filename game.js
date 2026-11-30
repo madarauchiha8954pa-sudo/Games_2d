@@ -687,15 +687,18 @@
             // 1. Update Camera
             this.renderer.updateCamera(dt);
 
-            // 2. Delegate to active state
+            // 2. Update Shared Environment Animations (Machinery, Conveyors, Particles)
+            this.levelManager.update(dt);
+
+            // 3. Delegate to active state
             this.stateManager.update(dt);
 
-            // 3. Update HUD FPS indicator
+            // 4. Update HUD FPS indicator
             if (this.ui.fpsDisplay) {
                 this.ui.fpsDisplay.textContent = this.loop.fps;
             }
 
-            // 4. Clear input frame buffer
+            // 5. Clear input frame buffer
             this.input.endFrame();
         }
 
