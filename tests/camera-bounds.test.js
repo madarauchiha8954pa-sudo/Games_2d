@@ -1,0 +1,32 @@
+const assert = require('assert');
+
+global.window = global;
+global.addEventListener = () => {};
+global.CobaltMine = {};
+require('../game.js');
+
+const app = Object.assign(Object.create(CobaltMine.CobaltMineApp.prototype), {
+    renderer: {
+        virtualWidth: 960,
+        virtualHeight: 540,
+        camera: { x: 0, y: 0, targetX: 0, targetY: 0 }
+    },
+    levelManager: {
+        getCurrentLevelData: () => ({ cols: 38, rows: 19, tileSize: 32 }),
+        getPlayerSpawn: () => ({ x: 96, y: 480 })
+    }
+});
+
+const cameraTarget = CobaltMine.CobaltMineApp.prototype._getCameraTargetForCurrentLevel.call(app);
+assert.deepStrictEqual(cameraTarget, { x: 0, y: 68 });
+
+CobaltMine.CobaltMineApp.prototype._centerCameraOnCurrentLevel.call(app);
+assert.deepStrictEqual(app.renderer.camera, { x: 0, y: 68, targetX: 0, targetY: 68 });
+
+app.levelManager.getCurrentLevelData = () => ({ cols: 30, rows: 17, tileSize: 32 });
+app.levelManager.getPlayerSpawn = () => ({ x: 800, y: 480 });
+assert.deepStrictEqual(
+    CobaltMine.CobaltMineApp.prototype._getCameraTargetForCurrentLevel.call(app),
+    { x: 0, y: 4 }
+);
+console.log('Camera level-bound tests passed.');

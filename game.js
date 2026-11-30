@@ -70,7 +70,7 @@
             );
 
             // Debug & Metrics flags
-            this.debugMode = true;
+            this.debugMode = false;
 
             // DOM UI Elements
             this.ui = {
@@ -369,10 +369,9 @@
                         return;
                     }
 
-                    // Keep camera centered near spawn point
-                    const spawn = this.levelManager.getPlayerSpawn();
-                    this.renderer.camera.targetX = Math.max(0, spawn.x - this.renderer.virtualWidth / 3);
-                    this.renderer.camera.targetY = Math.max(0, spawn.y - this.renderer.virtualHeight / 2);
+                    const cameraTarget = this._getCameraTargetForCurrentLevel();
+                    this.renderer.camera.targetX = cameraTarget.x;
+                    this.renderer.camera.targetY = cameraTarget.y;
                 }
             });
 
@@ -795,11 +794,22 @@
         }
 
         _centerCameraOnCurrentLevel() {
-            const spawn = this.levelManager.getPlayerSpawn();
-            this.renderer.camera.x = Math.max(0, spawn.x - this.renderer.virtualWidth / 3);
-            this.renderer.camera.y = Math.max(0, spawn.y - this.renderer.virtualHeight / 2);
+            const cameraTarget = this._getCameraTargetForCurrentLevel();
+            this.renderer.camera.x = cameraTarget.x;
+            this.renderer.camera.y = cameraTarget.y;
             this.renderer.camera.targetX = this.renderer.camera.x;
             this.renderer.camera.targetY = this.renderer.camera.y;
+        }
+
+        _getCameraTargetForCurrentLevel() {
+            const level = this.levelManager.getCurrentLevelData();
+            const spawn = this.levelManager.getPlayerSpawn();
+            const maxCameraX = Math.max(0, level.cols * level.tileSize - this.renderer.virtualWidth);
+            const maxCameraY = Math.max(0, level.rows * level.tileSize - this.renderer.virtualHeight);
+            return {
+                x: Math.min(maxCameraX, Math.max(0, spawn.x - this.renderer.virtualWidth / 3)),
+                y: Math.min(maxCameraY, Math.max(0, spawn.y - this.renderer.virtualHeight / 2))
+            };
         }
 
         toggleDebug() {
