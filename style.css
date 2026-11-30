@@ -220,9 +220,19 @@ html, body {
 }
 
 .gameplay-status,
-.gameplay-feedback {
+.gameplay-feedback,
+.tremor-status {
     min-height: 1.15rem;
     color: #ffd166;
+}
+
+.tremor-status {
+    color: #ff8a65;
+    font-weight: 700;
+}
+
+.tremor-status:empty {
+    display: none;
 }
 
 .gameplay-feedback {

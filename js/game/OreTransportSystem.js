@@ -12,6 +12,7 @@
             this.theodoliteSystem = theodoliteSystem;
             this.gameState = gameState;
             this.onDelivery = onDelivery;
+            this.tremorSystem = null;
             this.ores = [];
             this.source = null;
             this.output = null;
@@ -19,6 +20,13 @@
             this.bounds = { width: 0, height: 0 };
             this.speed = 100;
             this.oreSize = 14;
+        }
+
+        setTremorSystem(tremorSystem) {
+            if (!tremorSystem || typeof tremorSystem.getOreOffset !== 'function') {
+                throw new TypeError('OreTransportSystem: a magnetic tremor system is required.');
+            }
+            this.tremorSystem = tremorSystem;
         }
 
         loadLevel(level) {
@@ -44,11 +52,14 @@
             };
             this.ores = Array.from({ length: required }, (_, index) => ({
                 id: `ore-${index + 1}`,
+                index,
                 x: this.source.x - index * 18,
                 y: this.source.y,
                 delay: index * 1.25,
                 segmentIndex: 0,
                 segmentDistance: 0,
+                tremorOffsetX: 0,
+                tremorOffsetY: 0,
                 delivered: false
             }));
             this.gameState.resetObjectives({
@@ -94,29 +105,36 @@
 
                 const remaining = length - ore.segmentDistance;
                 const distance = Math.min(this.speed * frameTime, remaining);
-                const moveX = dx / length * distance;
-                const moveY = dy / length * distance;
-
-                if (ore.segmentIndex !== 1) {
-                    const body = {
-                        x: ore.x - this.oreSize / 2,
-                        y: ore.y - this.oreSize / 2,
-                        width: this.oreSize,
-                        height: this.oreSize
-                    };
-                    const collision = this.physics.move(body, moveX, moveY, this.solids, this.bounds);
-                    if (collision.hitX || collision.hitY || collision.hitBoundary) return;
-                    ore.x = body.x + this.oreSize / 2;
-                    ore.y = body.y + this.oreSize / 2;
-                } else {
-                    ore.x += moveX;
-                    ore.y += moveY;
-                }
+                const nextOffset = ore.segmentIndex === 1 && this.tremorSystem
+                    ? this.tremorSystem.getOreOffset(ore.index)
+                    : { x: 0, y: 0 };
+                const moveX = dx / length * distance + nextOffset.x - ore.tremorOffsetX;
+                const moveY = dy / length * distance + nextOffset.y - ore.tremorOffsetY;
+                const body = {
+                    x: ore.x - this.oreSize / 2,
+                    y: ore.y - this.oreSize / 2,
+                    width: this.oreSize,
+                    height: this.oreSize
+                };
+                const collision = this.physics.move(
+                    body,
+                    moveX,
+                    moveY,
+                    ore.segmentIndex === 1 ? [] : this.solids,
+                    this.bounds
+                );
+                if (collision.hitX || collision.hitY || collision.hitBoundary) return;
+                ore.x = body.x + this.oreSize / 2;
+                ore.y = body.y + this.oreSize / 2;
+                ore.tremorOffsetX = nextOffset.x;
+                ore.tremorOffsetY = nextOffset.y;
 
                 ore.segmentDistance += distance;
                 if (ore.segmentDistance >= length) {
                     ore.x = target.x;
                     ore.y = target.y;
+                    ore.tremorOffsetX = 0;
+                    ore.tremorOffsetY = 0;
                     ore.segmentIndex++;
                     ore.segmentDistance = 0;
                     if (ore.segmentIndex >= route.length - 1) this._deliver(ore);
@@ -169,7 +187,14 @@
             ctx.restore();
 
             renderer.drawText('ORE FEED', this.source.x, this.source.y + 28, '10px monospace', '#00f0ff', 'center');
-            renderer.drawText('OUTPUT CHUTE', this.output.x, this.output.y - 42, '10px monospace', '#ffd166', 'center');
+            renderer.drawText(
+                this.output.label || 'OUTPUT CHUTE',
+                this.output.x,
+                this.output.y - 42,
+                '10px monospace',
+                this.output.color || '#ffd166',
+                'center'
+            );
 
             this.ores.forEach(ore => {
                 if (ore.delivered || ore.delay > 0) return;

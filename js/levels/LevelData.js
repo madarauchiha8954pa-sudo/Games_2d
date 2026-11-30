@@ -138,6 +138,12 @@
         description: "Link the deep-shaft relays and split a limited cobalt shipment between two extraction chutes.",
         prerequisite: 1,
         magneticTremors: true,
+        magneticTremorSettings: {
+            interval: 16,
+            warningDuration: 3,
+            activeDuration: 1.5,
+            oreDisplacement: 4
+        },
         tileSize: 32,
         cols: 34,
         rows: 18,
@@ -166,6 +172,7 @@
             { id: 'upper-east', label: 'UPPER EAST', x: 640, y: 208, radius: 24 }
         ],
         oreSource: { x: 160, y: 352 },
+        outputChute: { id: 'west-output', label: 'WEST CHUTE', x: 128, y: 280, color: '#ffd166' },
         outputChutes: [
             { id: 'west-output', label: 'WEST CHUTE', x: 128, y: 280, quota: 3, color: '#ffd166' },
             { id: 'east-output', label: 'EAST CHUTE', x: 960, y: 280, quota: 3, color: '#00f0ff' }

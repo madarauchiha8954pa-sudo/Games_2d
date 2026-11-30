@@ -24,12 +24,28 @@ const transport = new CobaltMine.OreTransportSystem(
     gameState,
     () => deliveries++
 );
+let tremorActive = false;
+transport.setTremorSystem({
+    getOreOffset(index) {
+        return tremorActive && index === 0 ? { x: 3, y: 2 } : { x: 0, y: 0 };
+    }
+});
 
 assert.strictEqual(transport.loadLevel(CobaltMine.Levels[1]), true);
 transport.update(1);
 assert.strictEqual(gameState.objectives.oreDelivered, 0);
 
 bridge = { x1: 384, y1: 360, x2: 672, y2: 360 };
+for (let frame = 0; frame < 10 && transport.ores[0].segmentIndex < 1; frame++) {
+    transport.update(0.1);
+}
+assert.strictEqual(transport.ores[0].segmentIndex, 1);
+tremorActive = true;
+transport.update(0.1);
+assert.strictEqual(transport.ores[0].tremorOffsetX, 3);
+assert.strictEqual(transport.ores[0].tremorOffsetY, 2);
+tremorActive = false;
+transport.update(0.1);
 for (let frame = 0; frame < 200; frame++) transport.update(0.1);
 assert.strictEqual(gameState.objectives.oreRequired, 3);
 assert.strictEqual(gameState.objectives.oreDelivered, 3);

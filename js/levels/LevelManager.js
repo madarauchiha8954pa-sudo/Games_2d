@@ -267,6 +267,9 @@
 
             if (lvl.outputChutes) {
                 lvl.outputChutes.forEach(chute => {
+                    if (lvl.outputChute && chute.x === lvl.outputChute.x && chute.y === lvl.outputChute.y) {
+                        return;
+                    }
                     const color = chute.color || '#ffd166';
                     ctx.save();
                     ctx.fillStyle = '#182331';

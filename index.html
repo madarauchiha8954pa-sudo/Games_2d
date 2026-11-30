@@ -57,6 +57,7 @@
                 <div id="deliveryObjective" class="gameplay-objective">Deliver cobalt ore: 0/3</div>
                 <progress id="oreProgress" class="ore-progress" max="3" value="0" aria-label="Cobalt ore delivered"></progress>
                 <div id="stationStatus" class="gameplay-status">Select a glowing station to begin.</div>
+                <div id="tremorStatus" class="tremor-status" aria-live="polite"></div>
                 <div id="gameplayFeedback" class="gameplay-feedback" aria-live="polite"></div>
                 <div id="tutorialPanel" class="tutorial-panel" role="status">
                     <div class="tutorial-heading">
@@ -492,6 +493,7 @@
     <script src="js/engine/StateManager.js"></script>
     <script src="js/engine/EnvironmentRenderer.js"></script>
     <script src="js/game/TheodoliteSystem.js"></script>
+    <script src="js/game/MagneticTremorSystem.js"></script>
     <script src="js/game/OreTransportSystem.js"></script>
     <script src="js/game/TutorialSystem.js"></script>
     <script src="js/levels/LevelData.js"></script>

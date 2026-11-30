@@ -35,6 +35,8 @@
                 this.gameState
             );
             this.theodoliteSystem.loadStations(this.levelManager.getCurrentLevelData().theodolites || []);
+            this.magneticTremorSystem = new window.CobaltMine.MagneticTremorSystem();
+            this.magneticTremorSystem.loadLevel(this.levelManager.getCurrentLevelData());
             this.oreTransportSystem = new window.CobaltMine.OreTransportSystem(
                 this.physics,
                 this.theodoliteSystem,
@@ -44,6 +46,7 @@
                     this._updateUIDisplay();
                 }
             );
+            this.oreTransportSystem.setTremorSystem(this.magneticTremorSystem);
             this.oreTransportSystem.loadLevel(this.levelManager.getCurrentLevelData());
             this.tutorialSystem = new window.CobaltMine.TutorialSystem(
                 this.gameState,
@@ -86,6 +89,7 @@
                 oreProgress: document.getElementById('oreProgress'),
                 stationStatus: document.getElementById('stationStatus'),
                 gameplayFeedback: document.getElementById('gameplayFeedback'),
+                tremorStatus: document.getElementById('tremorStatus'),
                 tutorialPanel: document.getElementById('tutorialPanel'),
                 tutorialStep: document.getElementById('tutorialStep'),
                 tutorialText: document.getElementById('tutorialText'),
@@ -336,6 +340,10 @@
                         this.toggleDebug();
                     }
 
+                    const tremorStarted = this.magneticTremorSystem.update(dt);
+                    if (tremorStarted && this.settings.screenShake) {
+                        this.renderer.triggerShake(4, 0.3);
+                    }
                     this.theodoliteSystem.update(dt);
                     this.oreTransportSystem.update(dt);
                     this.tutorialSystem.update(dt);
@@ -693,6 +701,7 @@
                 this.theodoliteSystem.loadStations(this.levelManager.getCurrentLevelData().theodolites || []);
                 this.oreTransportSystem.loadLevel(this.levelManager.getCurrentLevelData());
                 this.tutorialSystem.loadLevel(this.levelManager.getCurrentLevelData());
+                this.magneticTremorSystem.loadLevel(this.levelManager.getCurrentLevelData());
                 this._centerCameraOnCurrentLevel();
                 this._updateUIDisplay();
                 // Trigger seismic tremor if enabled in settings
@@ -841,6 +850,9 @@
             }
             if (this.ui.gameplayFeedback) {
                 this.ui.gameplayFeedback.textContent = this.theodoliteSystem.message;
+            }
+            if (this.ui.tremorStatus) {
+                this.ui.tremorStatus.textContent = this.magneticTremorSystem.getStatus();
             }
             if (this.ui.tutorialPanel) {
                 this.ui.tutorialPanel.classList.toggle('hidden', !this.tutorialSystem.isActive());
