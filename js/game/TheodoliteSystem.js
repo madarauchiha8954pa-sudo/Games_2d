@@ -50,6 +50,10 @@
             return this.stations.find(station => station.id === id) || null;
         }
 
+        getBridge() {
+            return this.bridge;
+        }
+
         getTargetStation(id) {
             if (this.stations.length !== 2) return null;
             return this.stations.find(station => station.id !== id) || null;

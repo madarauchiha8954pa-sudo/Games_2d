@@ -39,6 +39,7 @@ assert.strictEqual(system.areStationsAligned(), true);
 input.interactPressed = true;
 system.update(0);
 assert.strictEqual(system.bridge.stationAId, 'a');
+assert.strictEqual(system.getBridge(), system.bridge);
 assert.strictEqual(gameState.objectives.connected, true);
 assert.strictEqual(system.tryBuildConnection(), false);
 

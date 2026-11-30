@@ -179,7 +179,7 @@ html, body {
 
 .gameplay-hud {
     position: absolute;
-    top: 12px;
+    bottom: 12px;
     right: 12px;
     width: min(320px, calc(100% - 24px));
     padding: 0.85rem 1rem;
@@ -1184,7 +1184,7 @@ kbd {
         display: none;
     }
     .gameplay-hud {
-        top: 8px;
+        bottom: 8px;
         right: 8px;
         width: min(290px, calc(100% - 16px));
         padding: 0.65rem 0.75rem;

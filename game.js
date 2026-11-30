@@ -306,6 +306,7 @@
             // PLAYING STATE (Architecture Staging)
             this.stateManager.registerState(States.PLAYING, {
                 onEnter: () => {
+                    this.input.mouse.justClicked = false;
                     this._hideAllOverlays();
                     this._centerCameraOnCurrentLevel();
                     this._updateUIDisplay();
