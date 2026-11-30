@@ -1,6 +1,6 @@
 /* Cobalt Mine - Main Game Controller & Architecture Orchestrator
- * Integrates Renderer, GameLoop, InputManager, AssetManager, StateManager, and LevelManager.
- * Runs locally in any browser with zero build steps or external dependencies.
+ * Comprehensive multi-screen state transitions, level locking & prerequisites,
+ * industrial underground UI controls, settings persistence, and WebAudio integration.
  */
 (function(window) {
     'use strict';
@@ -25,8 +25,17 @@
                 return this.renderer.screenToVirtual(clientX, clientY);
             });
 
-            // Level Manager
+            // Level Manager with Progression System
             this.levelManager = new window.CobaltMine.LevelManager(this.assetManager, this.renderer);
+
+            // Settings & Configuration state
+            this.settings = {
+                sfxVolume: 0.8,
+                ambientVolume: 0.5,
+                screenShake: true,
+                scanlines: false
+            };
+            this._loadSettings();
 
             // Game Loop
             this.loop = new window.CobaltMine.GameLoop(
@@ -39,20 +48,63 @@
 
             // DOM UI Elements
             this.ui = {
+                // Top HUD
                 fpsDisplay: document.getElementById('fpsValue'),
                 stateDisplay: document.getElementById('stateValue'),
                 levelNameDisplay: document.getElementById('levelNameValue'),
                 depthDisplay: document.getElementById('depthValue'),
                 cobaltDisplay: document.getElementById('cobaltValue'),
+                scanlineFilter: document.getElementById('scanlineFilter'),
+
+                // Overlays
                 menuOverlay: document.getElementById('menuOverlay'),
-                pauseOverlay: document.getElementById('pauseOverlay'),
                 levelSelectOverlay: document.getElementById('levelSelectOverlay'),
+                instructionsOverlay: document.getElementById('instructionsOverlay'),
+                settingsOverlay: document.getElementById('settingsOverlay'),
+                creditsOverlay: document.getElementById('creditsOverlay'),
+                pauseOverlay: document.getElementById('pauseOverlay'),
                 debugPanel: document.getElementById('debugPanel'),
-                btnStart: document.getElementById('btnStart'),
+                debugClearanceVal: document.getElementById('debugClearanceVal'),
+
+                // Main Menu Action Buttons
+                btnPlay: document.getElementById('btnPlay'),
                 btnLevelSelect: document.getElementById('btnLevelSelect'),
+                btnInstructions: document.getElementById('btnInstructions'),
+                btnSettings: document.getElementById('btnSettings'),
+                btnCredits: document.getElementById('btnCredits'),
+                playLevelSubtitle: document.getElementById('playLevelSubtitle'),
+                menuClearanceTag: document.getElementById('menuClearanceTag'),
+
+                // Level Select Screen
+                clearanceText: document.getElementById('clearanceText'),
+                btnBackFromLevelSelect: document.getElementById('btnBackFromLevelSelect'),
+                btnCheatUnlockAll: document.getElementById('btnCheatUnlockAll'),
+                btnCheatResetProgress: document.getElementById('btnCheatResetProgress'),
+
+                // Instructions Screen
+                btnBackFromInstructions: document.getElementById('btnBackFromInstructions'),
+
+                // Settings Screen
+                sliderSfxVolume: document.getElementById('sliderSfxVolume'),
+                sfxVolLabel: document.getElementById('sfxVolLabel'),
+                sliderAmbientVolume: document.getElementById('sliderAmbientVolume'),
+                ambientVolLabel: document.getElementById('ambientVolLabel'),
+                toggleScreenShake: document.getElementById('toggleScreenShake'),
+                toggleScanlines: document.getElementById('toggleScanlines'),
+                btnResetSaveData: document.getElementById('btnResetSaveData'),
+                btnSettingsUnlockAll: document.getElementById('btnSettingsUnlockAll'),
+                btnBackFromSettings: document.getElementById('btnBackFromSettings'),
+
+                // Credits Screen
+                btnBackFromCredits: document.getElementById('btnBackFromCredits'),
+
+                // Pause Screen
                 btnResume: document.getElementById('btnResume'),
+                btnPauseLevelSelect: document.getElementById('btnPauseLevelSelect'),
                 btnRestart: document.getElementById('btnRestart'),
                 btnQuitToMenu: document.getElementById('btnQuitToMenu'),
+
+                // HUD Bar Actions
                 btnToggleDebug: document.getElementById('btnToggleDebug'),
                 btnFullscreen: document.getElementById('btnFullscreen')
             };
@@ -61,10 +113,12 @@
         }
 
         init() {
-            console.log('%c COBALT MINE %c Engine Architecture Initializing...', 'background: #00f0ff; color: #000; font-weight: bold; padding: 2px 4px;', 'color: #00f0ff;');
+            console.log('%c COBALT MINE %c Underground Industrial Engine Initializing...', 'background: #00f0ff; color: #000; font-weight: bold; padding: 2px 4px;', 'color: #00f0ff;');
 
             // 1. Initialize Asset Pipeline (Procedural textures created immediately)
             this.assetManager.createProceduralSprites();
+            this.assetManager.setSfxVolume(this.settings.sfxVolume);
+            this.assetManager.setAmbientVolume(this.settings.ambientVolume);
 
             // 2. Setup State Machine
             this._setupStates();
@@ -75,13 +129,60 @@
             // 4. Center camera on level
             this._centerCameraOnCurrentLevel();
 
-            // 5. Start in MENU state
+            // 5. Apply loaded visual settings
+            this._applySettingsToUI();
+
+            // 6. Start in MENU state
             this.stateManager.changeState(window.CobaltMine.GameStates.MENU);
 
-            // 6. Start the Game Loop
+            // 7. Start the Game Loop
             this.loop.start();
 
-            console.log('CobaltMineApp: Initialized successfully. Ready for gameplay implementation.');
+            console.log('CobaltMineApp: Initialized successfully with complete multi-screen navigation.');
+        }
+
+        _loadSettings() {
+            try {
+                const saved = localStorage.getItem('cobalt_mine_settings_v1');
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    this.settings = Object.assign(this.settings, parsed);
+                }
+            } catch (e) {
+                console.warn('CobaltMineApp: Could not load saved settings.', e);
+            }
+        }
+
+        _saveSettings() {
+            try {
+                localStorage.setItem('cobalt_mine_settings_v1', JSON.stringify(this.settings));
+            } catch (e) {
+                console.warn('CobaltMineApp: Could not save settings.', e);
+            }
+        }
+
+        _applySettingsToUI() {
+            if (this.ui.sliderSfxVolume) {
+                this.ui.sliderSfxVolume.value = Math.round(this.settings.sfxVolume * 100);
+            }
+            if (this.ui.sfxVolLabel) {
+                this.ui.sfxVolLabel.textContent = `${Math.round(this.settings.sfxVolume * 100)}%`;
+            }
+            if (this.ui.sliderAmbientVolume) {
+                this.ui.sliderAmbientVolume.value = Math.round(this.settings.ambientVolume * 100);
+            }
+            if (this.ui.ambientVolLabel) {
+                this.ui.ambientVolLabel.textContent = `${Math.round(this.settings.ambientVolume * 100)}%`;
+            }
+            if (this.ui.toggleScreenShake) {
+                this.ui.toggleScreenShake.checked = this.settings.screenShake;
+            }
+            if (this.ui.toggleScanlines) {
+                this.ui.toggleScanlines.checked = this.settings.scanlines;
+            }
+            if (this.ui.scanlineFilter) {
+                this.ui.scanlineFilter.classList.toggle('hidden', !this.settings.scanlines);
+            }
         }
 
         _setupStates() {
@@ -104,20 +205,75 @@
                     this._hideOverlay('menuOverlay');
                 },
                 update: (dt) => {
-                    // Slowly drift camera across the cavern background for aesthetic showcase
+                    // Slowly drift camera across cavern background for atmospheric showcase
                     this.renderer.camera.targetX = 60 + Math.sin(performance.now() / 2000) * 40;
                     this.renderer.camera.targetY = 20 + Math.cos(performance.now() / 2400) * 20;
                 }
             });
 
-            // LEVEL SELECT STATE
+            // LEVEL SELECTION STATE
             this.stateManager.registerState(States.LEVEL_SELECT, {
                 onEnter: () => {
                     this._showOverlay('levelSelectOverlay');
+                    this._refreshLevelSelectUI();
                     this._updateUIDisplay();
                 },
                 onExit: () => {
                     this._hideOverlay('levelSelectOverlay');
+                },
+                update: (dt) => {
+                    if (this.input.isActionJustPressed('pause')) {
+                        this.stateManager.changeState(States.MENU);
+                    }
+                }
+            });
+
+            // INSTRUCTIONS & FIELD MANUAL STATE
+            this.stateManager.registerState(States.INSTRUCTIONS, {
+                onEnter: () => {
+                    this._showOverlay('instructionsOverlay');
+                    this._updateUIDisplay();
+                },
+                onExit: () => {
+                    this._hideOverlay('instructionsOverlay');
+                },
+                update: (dt) => {
+                    if (this.input.isActionJustPressed('pause')) {
+                        this.stateManager.changeState(States.MENU);
+                    }
+                }
+            });
+
+            // SETTINGS & CONFIGURATION STATE
+            this.stateManager.registerState(States.SETTINGS, {
+                onEnter: () => {
+                    this._showOverlay('settingsOverlay');
+                    this._applySettingsToUI();
+                    this._updateUIDisplay();
+                },
+                onExit: () => {
+                    this._hideOverlay('settingsOverlay');
+                },
+                update: (dt) => {
+                    if (this.input.isActionJustPressed('pause')) {
+                        this.stateManager.changeState(States.MENU);
+                    }
+                }
+            });
+
+            // CREDITS STATE
+            this.stateManager.registerState(States.CREDITS, {
+                onEnter: () => {
+                    this._showOverlay('creditsOverlay');
+                    this._updateUIDisplay();
+                },
+                onExit: () => {
+                    this._hideOverlay('creditsOverlay');
+                },
+                update: (dt) => {
+                    if (this.input.isActionJustPressed('pause')) {
+                        this.stateManager.changeState(States.MENU);
+                    }
                 }
             });
 
@@ -165,19 +321,34 @@
         }
 
         _setupUIEvents() {
-            // First interaction unlocks Web Audio API
+            // First interaction unlocks Web Audio API and starts subterranean hum
             const unlockAudio = () => {
                 this.assetManager.unlockAudio();
+                if (this.settings.ambientVolume > 0) {
+                    this.assetManager.startSubterraneanAmbience();
+                }
                 window.removeEventListener('pointerdown', unlockAudio);
                 window.removeEventListener('keydown', unlockAudio);
             };
             window.addEventListener('pointerdown', unlockAudio);
             window.addEventListener('keydown', unlockAudio);
 
-            // UI Button Bindings
-            if (this.ui.btnStart) {
-                this.ui.btnStart.addEventListener('click', () => {
+            // Add audio hover feedback to all buttons
+            document.querySelectorAll('button, .level-card').forEach(btn => {
+                btn.addEventListener('mouseenter', () => {
+                    if (!btn.disabled && !btn.classList.contains('locked')) {
+                        this.assetManager.playSynthesizedSound('ui_hover');
+                    }
+                });
+            });
+
+            // 1. MAIN MENU BUTTONS
+            if (this.ui.btnPlay) {
+                this.ui.btnPlay.addEventListener('click', () => {
                     this.assetManager.playSynthesizedSound('ui_click');
+                    // Launch current selected or highest unlocked level
+                    const targetLevel = this.levelManager.currentLevelId || 1;
+                    this.loadLevel(targetLevel);
                     this.stateManager.changeState(window.CobaltMine.GameStates.PLAYING);
                 });
             }
@@ -189,10 +360,173 @@
                 });
             }
 
+            if (this.ui.btnInstructions) {
+                this.ui.btnInstructions.addEventListener('click', () => {
+                    this.assetManager.playSynthesizedSound('ui_click');
+                    this.stateManager.changeState(window.CobaltMine.GameStates.INSTRUCTIONS);
+                });
+            }
+
+            if (this.ui.btnSettings) {
+                this.ui.btnSettings.addEventListener('click', () => {
+                    this.assetManager.playSynthesizedSound('ui_click');
+                    this.stateManager.changeState(window.CobaltMine.GameStates.SETTINGS);
+                });
+            }
+
+            if (this.ui.btnCredits) {
+                this.ui.btnCredits.addEventListener('click', () => {
+                    this.assetManager.playSynthesizedSound('ui_click');
+                    this.stateManager.changeState(window.CobaltMine.GameStates.CREDITS);
+                });
+            }
+
+            // 2. LEVEL SELECTION SCREEN EVENTS
+            if (this.ui.btnBackFromLevelSelect) {
+                this.ui.btnBackFromLevelSelect.addEventListener('click', () => {
+                    this.assetManager.playSynthesizedSound('ui_back');
+                    this.stateManager.changeState(window.CobaltMine.GameStates.MENU);
+                });
+            }
+
+            // Level Card Clicks (Shafts 1, 2, 3)
+            document.querySelectorAll('.level-card').forEach(card => {
+                card.addEventListener('click', (e) => {
+                    const levelId = parseInt(card.getAttribute('data-level-id'), 10);
+                    if (!levelId) return;
+
+                    if (!this.levelManager.isLevelUnlocked(levelId)) {
+                        // Denied feedback for locked shaft
+                        this.assetManager.playSynthesizedSound('ui_denied');
+                        card.style.animation = 'none';
+                        card.offsetHeight; // Trigger reflow
+                        card.style.animation = 'modalPop 0.2s ease-in-out';
+                        return;
+                    }
+
+                    this.assetManager.playSynthesizedSound('level_transition');
+                    this.loadLevel(levelId);
+                    this.stateManager.changeState(window.CobaltMine.GameStates.PLAYING);
+                });
+            });
+
+            // Developer cheat buttons for rapid testing
+            if (this.ui.btnCheatUnlockAll) {
+                this.ui.btnCheatUnlockAll.addEventListener('click', () => {
+                    this.levelManager.unlockAllLevels();
+                    this.assetManager.playSynthesizedSound('level_transition');
+                    this._refreshLevelSelectUI();
+                    this._updateUIDisplay();
+                });
+            }
+
+            if (this.ui.btnCheatResetProgress) {
+                this.ui.btnCheatResetProgress.addEventListener('click', () => {
+                    this.levelManager.resetProgress();
+                    this.assetManager.playSynthesizedSound('ui_click');
+                    this._refreshLevelSelectUI();
+                    this._updateUIDisplay();
+                });
+            }
+
+            // 3. INSTRUCTIONS BACK BUTTON
+            if (this.ui.btnBackFromInstructions) {
+                this.ui.btnBackFromInstructions.addEventListener('click', () => {
+                    this.assetManager.playSynthesizedSound('ui_back');
+                    this.stateManager.changeState(window.CobaltMine.GameStates.MENU);
+                });
+            }
+
+            // 4. SETTINGS CONTROLS & LISTENERS
+            if (this.ui.sliderSfxVolume) {
+                this.ui.sliderSfxVolume.addEventListener('input', (e) => {
+                    const val = parseInt(e.target.value, 10) / 100;
+                    this.settings.sfxVolume = val;
+                    this.assetManager.setSfxVolume(val);
+                    if (this.ui.sfxVolLabel) this.ui.sfxVolLabel.textContent = `${Math.round(val * 100)}%`;
+                    this._saveSettings();
+                });
+                this.ui.sliderSfxVolume.addEventListener('change', () => {
+                    this.assetManager.playSynthesizedSound('ui_click');
+                });
+            }
+
+            if (this.ui.sliderAmbientVolume) {
+                this.ui.sliderAmbientVolume.addEventListener('input', (e) => {
+                    const val = parseInt(e.target.value, 10) / 100;
+                    this.settings.ambientVolume = val;
+                    this.assetManager.setAmbientVolume(val);
+                    if (this.ui.ambientVolLabel) this.ui.ambientVolLabel.textContent = `${Math.round(val * 100)}%`;
+                    this._saveSettings();
+                });
+            }
+
+            if (this.ui.toggleScreenShake) {
+                this.ui.toggleScreenShake.addEventListener('change', (e) => {
+                    this.settings.screenShake = e.target.checked;
+                    this.assetManager.playSynthesizedSound('ui_click');
+                    this._saveSettings();
+                });
+            }
+
+            if (this.ui.toggleScanlines) {
+                this.ui.toggleScanlines.addEventListener('change', (e) => {
+                    this.settings.scanlines = e.target.checked;
+                    if (this.ui.scanlineFilter) {
+                        this.ui.scanlineFilter.classList.toggle('hidden', !this.settings.scanlines);
+                    }
+                    this.assetManager.playSynthesizedSound('ui_click');
+                    this._saveSettings();
+                });
+            }
+
+            if (this.ui.btnResetSaveData) {
+                this.ui.btnResetSaveData.addEventListener('click', () => {
+                    this.levelManager.resetProgress();
+                    this.assetManager.playSynthesizedSound('ui_denied');
+                    alert('Cobalt Mine: Local campaign clearance reset to Shaft 1.');
+                    this._refreshLevelSelectUI();
+                    this._updateUIDisplay();
+                });
+            }
+
+            if (this.ui.btnSettingsUnlockAll) {
+                this.ui.btnSettingsUnlockAll.addEventListener('click', () => {
+                    this.levelManager.unlockAllLevels();
+                    this.assetManager.playSynthesizedSound('level_transition');
+                    alert('Cobalt Mine: All 3 extraction shafts unlocked.');
+                    this._refreshLevelSelectUI();
+                    this._updateUIDisplay();
+                });
+            }
+
+            if (this.ui.btnBackFromSettings) {
+                this.ui.btnBackFromSettings.addEventListener('click', () => {
+                    this.assetManager.playSynthesizedSound('ui_back');
+                    this.stateManager.changeState(window.CobaltMine.GameStates.MENU);
+                });
+            }
+
+            // 5. CREDITS BACK BUTTON
+            if (this.ui.btnBackFromCredits) {
+                this.ui.btnBackFromCredits.addEventListener('click', () => {
+                    this.assetManager.playSynthesizedSound('ui_back');
+                    this.stateManager.changeState(window.CobaltMine.GameStates.MENU);
+                });
+            }
+
+            // 6. PAUSE OVERLAY BUTTONS
             if (this.ui.btnResume) {
                 this.ui.btnResume.addEventListener('click', () => {
                     this.assetManager.playSynthesizedSound('ui_click');
                     this.stateManager.changeState(window.CobaltMine.GameStates.PLAYING);
+                });
+            }
+
+            if (this.ui.btnPauseLevelSelect) {
+                this.ui.btnPauseLevelSelect.addEventListener('click', () => {
+                    this.assetManager.playSynthesizedSound('ui_click');
+                    this.stateManager.changeState(window.CobaltMine.GameStates.LEVEL_SELECT);
                 });
             }
 
@@ -207,11 +541,12 @@
 
             if (this.ui.btnQuitToMenu) {
                 this.ui.btnQuitToMenu.addEventListener('click', () => {
-                    this.assetManager.playSynthesizedSound('ui_click');
+                    this.assetManager.playSynthesizedSound('ui_back');
                     this.stateManager.changeState(window.CobaltMine.GameStates.MENU);
                 });
             }
 
+            // 7. HEADER HUD BUTTONS
             if (this.ui.btnToggleDebug) {
                 this.ui.btnToggleDebug.addEventListener('click', () => {
                     this.toggleDebug();
@@ -223,26 +558,39 @@
                     this.toggleFullscreen();
                 });
             }
+        }
 
-            // Level Card Selector Clicks
-            document.querySelectorAll('.level-card').forEach(card => {
-                card.addEventListener('click', (e) => {
-                    const levelId = parseInt(card.getAttribute('data-level-id'), 10);
-                    if (levelId) {
-                        this.assetManager.playSynthesizedSound('level_transition');
-                        this.loadLevel(levelId);
-                        this.stateManager.changeState(window.CobaltMine.GameStates.PLAYING);
+        _refreshLevelSelectUI() {
+            const maxUnlocked = this.levelManager.getHighestUnlockedLevel();
+            const currentLevelId = this.levelManager.currentLevelId;
+
+            for (let id = 1; id <= 3; id++) {
+                const card = document.getElementById(`cardLevel${id}`);
+                const btn = document.getElementById(`btnLaunchLevel${id}`);
+                if (!card || !btn) continue;
+
+                const isUnlocked = this.levelManager.isLevelUnlocked(id);
+                card.classList.toggle('locked', !isUnlocked);
+                card.classList.toggle('active', isUnlocked && id === currentLevelId);
+
+                const badge = card.querySelector('.card-status-badge');
+                if (badge) {
+                    if (isUnlocked) {
+                        badge.className = 'card-status-badge status-unlocked';
+                        badge.innerHTML = '<span class="badge-icon">✔</span> UNLOCKED';
+                        btn.disabled = false;
+                        btn.textContent = `DESCEND TO SHAFT ${id}`;
+                    } else {
+                        badge.className = 'card-status-badge status-locked';
+                        badge.innerHTML = '<span class="badge-icon">🔒</span> LOCKED';
+                        btn.disabled = true;
+                        btn.textContent = `LOCKED - SHAFT ${id - 1} REQUIRED`;
                     }
-                });
-            });
+                }
+            }
 
-            // Back to menu from Level Select
-            const btnBackMenu = document.getElementById('btnBackToMenu');
-            if (btnBackMenu) {
-                btnBackMenu.addEventListener('click', () => {
-                    this.assetManager.playSynthesizedSound('ui_click');
-                    this.stateManager.changeState(window.CobaltMine.GameStates.MENU);
-                });
+            if (this.ui.clearanceText) {
+                this.ui.clearanceText.textContent = `LEVEL ${maxUnlocked} OF 3 AUTHORIZED`;
             }
         }
 
@@ -251,8 +599,10 @@
             if (success) {
                 this._centerCameraOnCurrentLevel();
                 this._updateUIDisplay();
-                // Trigger subtle screen shake on elevator transition
-                this.renderer.triggerShake(4, 0.2);
+                // Trigger seismic tremor if enabled in settings
+                if (this.settings.screenShake) {
+                    this.renderer.triggerShake(5, 0.25);
+                }
             }
             return success;
         }
@@ -294,13 +644,22 @@
         }
 
         _hideAllOverlays() {
-            ['menuOverlay', 'pauseOverlay', 'levelSelectOverlay'].forEach(id => {
+            [
+                'menuOverlay',
+                'levelSelectOverlay',
+                'instructionsOverlay',
+                'settingsOverlay',
+                'creditsOverlay',
+                'pauseOverlay'
+            ].forEach(id => {
                 this._hideOverlay(id);
             });
         }
 
         _updateUIDisplay() {
             const currentLevel = this.levelManager.getCurrentLevelData();
+            const maxUnlocked = this.levelManager.getHighestUnlockedLevel();
+
             if (this.ui.stateDisplay) {
                 this.ui.stateDisplay.textContent = this.stateManager.currentState || 'NONE';
             }
@@ -313,12 +672,15 @@
             if (this.ui.cobaltDisplay && currentLevel) {
                 this.ui.cobaltDisplay.textContent = `${this.levelManager.cobaltCollected}/${currentLevel.stats.totalCobaltNodes} Seams`;
             }
-
-            // Highlight active level card
-            document.querySelectorAll('.level-card').forEach(card => {
-                const cardLvl = parseInt(card.getAttribute('data-level-id'), 10);
-                card.classList.toggle('active', cardLvl === this.levelManager.currentLevelId);
-            });
+            if (this.ui.playLevelSubtitle && currentLevel) {
+                this.ui.playLevelSubtitle.textContent = `Target: Shaft 0${currentLevel.id} - ${currentLevel.name}`;
+            }
+            if (this.ui.menuClearanceTag) {
+                this.ui.menuClearanceTag.textContent = `${maxUnlocked}/3 UNLOCKED`;
+            }
+            if (this.ui.debugClearanceVal) {
+                this.ui.debugClearanceVal.textContent = `Shaft ${maxUnlocked} Max Unlocked`;
+            }
         }
 
         update(dt) {
@@ -366,20 +728,21 @@
         _renderDebugOverlay(renderer) {
             const ctx = renderer.ctx;
             const currentLevel = this.levelManager.getCurrentLevelData();
+            const maxUnlocked = this.levelManager.getHighestUnlockedLevel();
 
             ctx.save();
             // Semi-transparent status bar at canvas top
             ctx.fillStyle = 'rgba(5, 10, 20, 0.75)';
-            ctx.fillRect(8, 8, 330, 84);
+            ctx.fillRect(8, 8, 360, 84);
             ctx.strokeStyle = '#00f0ff';
             ctx.lineWidth = 1;
-            ctx.strokeRect(8.5, 8.5, 330, 84);
+            ctx.strokeRect(8.5, 8.5, 360, 84);
 
-            renderer.drawText(`ENGINE STATUS: ONLINE`, 16, 14, 'bold 12px monospace', '#00f0ff');
+            renderer.drawText(`ENGINE STATUS: ONLINE | CLEARANCE: L${maxUnlocked}`, 16, 14, 'bold 12px monospace', '#00f0ff');
             renderer.drawText(`FPS: ${this.loop.fps} | DT: ${(this.loop.currentDeltaTime * 1000).toFixed(1)}ms`, 16, 30, '11px monospace', '#ffffff');
-            renderer.drawText(`STATE: ${this.stateManager.currentState} | LEVEL: ${this.levelManager.currentLevelId}/3`, 16, 46, '11px monospace', '#ffd166');
+            renderer.drawText(`STATE: ${this.stateManager.currentState} | SHAFT: ${this.levelManager.currentLevelId}/3 ("${currentLevel ? currentLevel.name : ''}")`, 16, 46, '11px monospace', '#ffd166');
             renderer.drawText(`MOUSE VIRTUAL: (${Math.round(this.input.mouse.x)}, ${Math.round(this.input.mouse.y)})`, 16, 62, '11px monospace', '#a0c4ff');
-            renderer.drawText(`CONTROLS: [Esc] Pause | [F3/B] Toggle Debug`, 16, 76, '10px monospace', '#888888');
+            renderer.drawText(`CONTROLS: [Esc] Menu | [F3/B] Toggle Diagnostics`, 16, 76, '10px monospace', '#888888');
             ctx.restore();
         }
     }

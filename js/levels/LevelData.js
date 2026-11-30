@@ -18,9 +18,10 @@
 
     const LEVEL_1 = {
         id: 1,
-        name: "The Upper Shafts",
+        name: "The First Connection",
         depth: "150m Below Surface",
-        description: "Old industrial gallery shafts with exposed stone, timber beams, and shallow cobalt seams.",
+        description: "Establish initial geothermal conduit relays and recover preliminary raw cobalt clusters from the upper strata.",
+        prerequisite: null,
         tileSize: 32,
         cols: 30,
         rows: 17,
@@ -74,9 +75,10 @@
 
     const LEVEL_2 = {
         id: 2,
-        name: "Deep Crystal Caverns",
+        name: "The Magnetic Crisis",
         depth: "680m Below Surface",
-        description: "Dense bioluminescent cobalt matrices embedded in jagged subterranean caverns.",
+        description: "Severe magnetic flux anomalies destabilize subterranean drill lines. Navigate magnetic interference and volatile crystal nodes.",
+        prerequisite: 1,
         tileSize: 32,
         cols: 34,
         rows: 18,
@@ -136,9 +138,10 @@
 
     const LEVEL_3 = {
         id: 3,
-        name: "The Abyssal Core",
+        name: "The Supply Network",
         depth: "1,450m Below Surface",
-        description: "The planetary mantle boundary where high-purity crystalline cobalt towers rise among geothermal fractures.",
+        description: "The deep automated processing core. Link high-yield radiant cobalt veins to the main extraction pipeline amidst intense seismic activity.",
+        prerequisite: 2,
         tileSize: 32,
         cols: 38,
         rows: 19,

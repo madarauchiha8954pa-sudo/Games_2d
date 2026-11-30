@@ -17,7 +17,7 @@
                 </div>
                 <div class="hud-stat">
                     <span class="stat-label">SHAFT:</span>
-                    <span id="levelNameValue" class="stat-value">L1: The Upper Shafts</span>
+                    <span id="levelNameValue" class="stat-value">L1: The First Connection</span>
                 </div>
                 <div class="hud-stat">
                     <span class="stat-label">DEPTH:</span>
@@ -51,6 +51,7 @@
         <!-- Main 2D Canvas Viewport -->
         <main class="canvas-wrapper">
             <canvas id="gameCanvas" width="960" height="540"></canvas>
+            <div id="scanlineFilter" class="scanline-overlay hidden"></div>
 
             <!-- Diagnostics Float Panel -->
             <div id="debugPanel" class="debug-panel">
@@ -60,99 +61,372 @@
                 <div class="debug-row"><span>Active Pipeline:</span> <span>Procedural / Canvas</span></div>
                 <div class="debug-row"><span>Audio Engine:</span> <span>WebAudio Synth</span></div>
                 <div class="debug-row"><span>Level Count:</span> <span>3 Configured</span></div>
+                <div class="debug-row"><span>Clearance:</span> <span id="debugClearanceVal">Shaft 1 Unlocked</span></div>
             </div>
 
-            <!-- Overlay: Main Menu -->
+            <!-- Overlay 1: Main Menu -->
             <div id="menuOverlay" class="game-overlay">
-                <div class="overlay-modal">
-                    <div class="modal-badge">DEEP EARTH EXTRACTION INITIATIVE</div>
-                    <h1 class="game-headline">COBALT MINE</h1>
-                    <p class="game-subhead">2D Canvas Engine Architecture &amp; Multi-Level Framework</p>
+                <div class="overlay-modal industrial-terminal">
+                    <div class="industrial-rivets-top">
+                        <span class="rivet"></span><span class="rivet"></span><span class="rivet"></span><span class="rivet"></span>
+                    </div>
+
+                    <div class="hazard-stripe-bar"></div>
+
+                    <div class="modal-badge">
+                        <span class="beacon-dot"></span> SECTOR 7 SUBTERRANEAN DRILL FACILITY
+                    </div>
+
+                    <h1 class="game-headline">
+                        <span class="headline-prefix">PROJECT</span>
+                        COBALT MINE
+                    </h1>
+                    <p class="game-subhead">Autonomous Deep-Core Extraction &amp; Geothermal Conduit Operations</p>
 
                     <div class="menu-button-group">
-                        <button id="btnStart" class="btn btn-primary">
-                            <span class="btn-icon-lead">▶</span> START DESCENT
+                        <button id="btnPlay" class="btn btn-primary btn-large btn-industrial">
+                            <span class="btn-icon-lead">▶</span> PLAY OPERATION
+                            <span id="playLevelSubtitle" class="btn-subtext">Resume: Shaft 01 - The First Connection</span>
                         </button>
-                        <button id="btnLevelSelect" class="btn btn-secondary">
-                            <span class="btn-icon-lead">☰</span> SELECT SHAFT (3 LEVELS)
+
+                        <button id="btnLevelSelect" class="btn btn-secondary btn-industrial">
+                            <span class="btn-icon-lead">⛏</span> LEVEL SELECTION
+                            <span id="menuClearanceTag" class="menu-badge-indicator">1/3 UNLOCKED</span>
+                        </button>
+
+                        <button id="btnInstructions" class="btn btn-secondary btn-industrial">
+                            <span class="btn-icon-lead">📋</span> INSTRUCTIONS &amp; FIELD MANUAL
+                        </button>
+
+                        <button id="btnSettings" class="btn btn-secondary btn-industrial">
+                            <span class="btn-icon-lead">⚙</span> SETTINGS &amp; CONTROLS
+                        </button>
+
+                        <button id="btnCredits" class="btn btn-secondary btn-industrial">
+                            <span class="btn-icon-lead">🎖</span> CREDITS &amp; ARCHITECTURE
                         </button>
                     </div>
 
-                    <div class="engine-features-banner">
-                        <div class="feature-tag">✔ 60 FPS Fixed GameLoop</div>
-                        <div class="feature-tag">✔ Responsive 16:9 Scaler</div>
-                        <div class="feature-tag">✔ Procedural Asset Pipeline</div>
-                        <div class="feature-tag">✔ FSM Architecture</div>
+                    <div class="terminal-status-footer">
+                        <div class="terminal-indicator">
+                            <span class="status-light-green"></span> CONDUIT POWER: OPTIMAL
+                        </div>
+                        <div class="terminal-indicator">
+                            <span class="status-light-cyan"></span> DRILL MATRIX: STANDBY
+                        </div>
+                    </div>
+
+                    <div class="industrial-rivets-bottom">
+                        <span class="rivet"></span><span class="rivet"></span><span class="rivet"></span><span class="rivet"></span>
                     </div>
                 </div>
             </div>
 
-            <!-- Overlay: Level Select (3 Levels) -->
+            <!-- Overlay 2: Level Selection (3 Levels with Prerequisites) -->
             <div id="levelSelectOverlay" class="game-overlay hidden">
-                <div class="overlay-modal modal-wide">
-                    <h2 class="modal-title">CHOOSE EXTRACTION SHAFT</h2>
-                    <p class="modal-desc">Explore the architecture and environment configuration of all 3 subterranean depth levels.</p>
+                <div class="overlay-modal modal-wide industrial-terminal">
+                    <div class="hazard-stripe-bar"></div>
+                    <div class="modal-header-row">
+                        <div>
+                            <h2 class="modal-title">EXTRACTION SHAFT SELECTION</h2>
+                            <p class="modal-desc">Security Clearance Protocol Enforced. Complete prior shafts to decrypt lower strata.</p>
+                        </div>
+                        <div id="clearanceGauge" class="clearance-gauge">
+                            <span class="gauge-label">CLEARANCE:</span>
+                            <span id="clearanceText" class="gauge-value">LEVEL 1 AUTHORIZED</span>
+                        </div>
+                    </div>
 
-                    <div class="level-cards-grid">
-                        <!-- Level 1 -->
-                        <div class="level-card active" data-level-id="1">
-                            <div class="level-number">LEVEL 01</div>
-                            <h3 class="level-title">The Upper Shafts</h3>
+                    <div class="level-cards-grid" id="levelCardsContainer">
+                        <!-- Card 1: The First Connection -->
+                        <div class="level-card" id="cardLevel1" data-level-id="1">
+                            <div class="card-status-badge status-unlocked">
+                                <span class="badge-icon">✔</span> UNLOCKED
+                            </div>
+                            <div class="level-number">SHAFT 01</div>
+                            <h3 class="level-title">The First Connection</h3>
                             <div class="level-depth">-150m Below Surface</div>
-                            <p class="level-summary">Shallow industrial galleries with stable rock formations and exposed early cobalt seams.</p>
+                            <p class="level-summary">Establish initial geothermal conduit relays and recover preliminary raw cobalt clusters from the upper strata.</p>
                             <div class="level-meta">
-                                <span>✦ 5 Cobalt Veins</span>
-                                <span>✦ Low Hazard</span>
-                                <span>✦ 30x17 Grid</span>
+                                <span>✦ 5 Cobalt Seams</span>
+                                <span>✦ Low Seismic Hazard</span>
+                                <span>✦ 30&times;17 Grid</span>
                             </div>
-                            <button class="btn btn-card">ENTER SHAFT 1</button>
+                            <button class="btn btn-card" id="btnLaunchLevel1">DESCEND TO SHAFT 1</button>
                         </div>
 
-                        <!-- Level 2 -->
-                        <div class="level-card" data-level-id="2">
-                            <div class="level-number">LEVEL 02</div>
-                            <h3 class="level-title">Deep Crystal Caverns</h3>
+                        <!-- Card 2: The Magnetic Crisis -->
+                        <div class="level-card locked" id="cardLevel2" data-level-id="2">
+                            <div class="card-status-badge status-locked">
+                                <span class="badge-icon">🔒</span> LOCKED
+                            </div>
+                            <div class="level-number">SHAFT 02</div>
+                            <h3 class="level-title">The Magnetic Crisis</h3>
                             <div class="level-depth">-680m Below Surface</div>
-                            <p class="level-summary">Luminescent subterranean cavern network filled with dense crystalline formations and jagged spires.</p>
+                            <p class="level-summary">Severe magnetic flux anomalies destabilize subterranean drill lines. Navigate magnetic interference and volatile crystal nodes.</p>
+                            <div class="prereq-note">Prerequisite: Complete Shaft 01</div>
                             <div class="level-meta">
-                                <span>✦ 8 Cobalt Veins</span>
-                                <span>✦ Medium Hazard</span>
-                                <span>✦ 34x18 Grid</span>
+                                <span>✦ 8 Cobalt Seams</span>
+                                <span>✦ Medium Electromagnetic Hazard</span>
+                                <span>✦ 34&times;18 Grid</span>
                             </div>
-                            <button class="btn btn-card">ENTER SHAFT 2</button>
+                            <button class="btn btn-card" id="btnLaunchLevel2" disabled>LOCKED - SHAFT 1 REQUIRED</button>
                         </div>
 
-                        <!-- Level 3 -->
-                        <div class="level-card" data-level-id="3">
-                            <div class="level-number">LEVEL 03</div>
-                            <h3 class="level-title">The Abyssal Core</h3>
-                            <div class="level-depth">-1,450m Below Surface</div>
-                            <p class="level-summary">Geothermal planetary boundary where hyper-pure radiant cobalt monoliths tower over unstable fault lines.</p>
-                            <div class="level-meta">
-                                <span>✦ 12 Cobalt Veins</span>
-                                <span>✦ High Hazard</span>
-                                <span>✦ 38x19 Grid</span>
+                        <!-- Card 3: The Supply Network -->
+                        <div class="level-card locked" id="cardLevel3" data-level-id="3">
+                            <div class="card-status-badge status-locked">
+                                <span class="badge-icon">🔒</span> LOCKED
                             </div>
-                            <button class="btn btn-card">ENTER SHAFT 3</button>
+                            <div class="level-number">SHAFT 03</div>
+                            <h3 class="level-title">The Supply Network</h3>
+                            <div class="level-depth">-1,450m Below Surface</div>
+                            <p class="level-summary">The deep automated processing core. Link high-yield radiant cobalt veins to the main extraction pipeline amidst intense seismic activity.</p>
+                            <div class="prereq-note">Prerequisite: Complete Shaft 02</div>
+                            <div class="level-meta">
+                                <span>✦ 12 Cobalt Seams</span>
+                                <span>✦ High Geothermal Hazard</span>
+                                <span>✦ 38&times;19 Grid</span>
+                            </div>
+                            <button class="btn btn-card" id="btnLaunchLevel3" disabled>LOCKED - SHAFT 2 REQUIRED</button>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer level-select-footer">
+                        <button id="btnBackFromLevelSelect" class="btn btn-secondary">
+                            ← BACK TO MAIN MENU
+                        </button>
+                        <div class="dev-cheat-group">
+                            <button id="btnCheatUnlockAll" class="btn btn-mini" title="Test all levels immediately">
+                                🔓 UNLOCK ALL (DEV)
+                            </button>
+                            <button id="btnCheatResetProgress" class="btn btn-mini btn-danger" title="Reset locks to Level 1">
+                                🔄 RESET LOCKS
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Overlay 3: Instructions & Field Manual -->
+            <div id="instructionsOverlay" class="game-overlay hidden">
+                <div class="overlay-modal modal-wide industrial-terminal">
+                    <div class="hazard-stripe-bar"></div>
+                    <h2 class="modal-title">SUBTERRANEAN FIELD MANUAL</h2>
+                    <p class="modal-desc">Operational guidelines, equipment handling, and geological hazard assessment.</p>
+
+                    <div class="instructions-grid">
+                        <div class="instruction-box">
+                            <div class="instruction-header">
+                                <span class="instruction-icon">🎯</span> MISSION DIRECTIVES
+                            </div>
+                            <ul class="instruction-list">
+                                <li><strong>Extract Cobalt Ore:</strong> Locate and connect pulsating azure cobalt nodes embedded in cavern walls.</li>
+                                <li><strong>Avoid Fracture Spikes:</strong> Jagged mineral spires and unstable crystalline fractures damage mining suits.</li>
+                                <li><strong>Reach Shaft Elevator:</strong> Once cobalt yields are cataloged, reach the pressurized freight elevator.</li>
+                            </ul>
+                        </div>
+
+                        <div class="instruction-box">
+                            <div class="instruction-header">
+                                <span class="instruction-icon">🎮</span> SURVEY CONTROLS
+                            </div>
+                            <div class="controls-table">
+                                <div class="control-row"><span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or <kbd>▲</kbd><kbd>◄</kbd><kbd>▼</kbd><kbd>►</kbd></span> <span>Navigate Cavern View</span></div>
+                                <div class="control-row"><span class="keys"><kbd>SPACE</kbd> / <kbd>E</kbd></span> <span>Interact / Mine Seam</span></div>
+                                <div class="control-row"><span class="keys"><kbd>ESC</kbd> / <kbd>P</kbd></span> <span>Pause / Tactical Menu</span></div>
+                                <div class="control-row"><span class="keys"><kbd>F3</kbd> / <kbd>B</kbd></span> <span>Toggle Real-Time Diagnostics</span></div>
+                            </div>
+                        </div>
+
+                        <div class="instruction-box">
+                            <div class="instruction-header">
+                                <span class="instruction-icon">💎</span> GEOLOGICAL RECONNAISSANCE
+                            </div>
+                            <div class="geology-samples">
+                                <div class="sample-item">
+                                    <div class="sample-swatch ore-swatch"></div>
+                                    <div><strong>Cobalt Seam:</strong> Radiant blue ore. High industrial conductivity.</div>
+                                </div>
+                                <div class="sample-item">
+                                    <div class="sample-swatch rock-swatch"></div>
+                                    <div><strong>Granite Strata:</strong> Solid cavern boundary rock. Impassable.</div>
+                                </div>
+                                <div class="sample-item">
+                                    <div class="sample-swatch spike-swatch"></div>
+                                    <div><strong>Crystal Fault:</strong> Volatile red jagged spires. Hazard!</div>
+                                </div>
+                                <div class="sample-item">
+                                    <div class="sample-swatch portal-swatch"></div>
+                                    <div><strong>Extraction Shaft:</strong> Green beacon elevator to advance depth.</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="instruction-box">
+                            <div class="instruction-header">
+                                <span class="instruction-icon">⚡</span> DRILL CLEARANCE RULES
+                            </div>
+                            <p class="instruction-text">
+                                Access to deeper extraction zones requires successful completion of previous shafts:
+                            </p>
+                            <div class="clearance-progression-path">
+                                <span class="step-pill active">Shaft 01: Connection</span>
+                                <span class="arrow">➔</span>
+                                <span class="step-pill">Shaft 02: Crisis</span>
+                                <span class="arrow">➔</span>
+                                <span class="step-pill">Shaft 03: Supply Network</span>
+                            </div>
                         </div>
                     </div>
 
                     <div class="modal-footer">
-                        <button id="btnBackToMenu" class="btn btn-secondary">← BACK TO MAIN MENU</button>
+                        <button id="btnBackFromInstructions" class="btn btn-secondary">
+                            ← BACK TO MAIN MENU
+                        </button>
                     </div>
                 </div>
             </div>
 
-            <!-- Overlay: Pause Menu -->
+            <!-- Overlay 4: Settings & Configuration -->
+            <div id="settingsOverlay" class="game-overlay hidden">
+                <div class="overlay-modal industrial-terminal">
+                    <div class="hazard-stripe-bar"></div>
+                    <h2 class="modal-title">FACILITY CONFIGURATION</h2>
+                    <p class="modal-desc">Audio calibration, visual filters, and local campaign storage.</p>
+
+                    <div class="settings-form">
+                        <!-- Master Volume -->
+                        <div class="setting-item">
+                            <div class="setting-label-row">
+                                <span>Master SFX Volume</span>
+                                <span id="sfxVolLabel" class="setting-value-badge">80%</span>
+                            </div>
+                            <input type="range" id="sliderSfxVolume" min="0" max="100" value="80" class="industrial-slider">
+                        </div>
+
+                        <!-- Ambient Hum Volume -->
+                        <div class="setting-item">
+                            <div class="setting-label-row">
+                                <span>Subterranean Ambient Hum</span>
+                                <span id="ambientVolLabel" class="setting-value-badge">50%</span>
+                            </div>
+                            <input type="range" id="sliderAmbientVolume" min="0" max="100" value="50" class="industrial-slider">
+                        </div>
+
+                        <!-- Screen Shake -->
+                        <div class="setting-item setting-toggle-row">
+                            <div>
+                                <div class="setting-title">Seismic Screen Shake</div>
+                                <div class="setting-subtext">Camera tremor during elevator transitions and rockfalls</div>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="toggleScreenShake" checked>
+                                <span class="slider round"></span>
+                            </label>
+                        </div>
+
+                        <!-- CRT Scanline Filter -->
+                        <div class="setting-item setting-toggle-row">
+                            <div>
+                                <div class="setting-title">CRT Terminal Scanlines</div>
+                                <div class="setting-subtext">Retro subterranean surveillance monitor filter</div>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="toggleScanlines">
+                                <span class="slider round"></span>
+                            </label>
+                        </div>
+
+                        <!-- Save Data & Dev Tools -->
+                        <div class="setting-item">
+                            <div class="setting-title">Campaign Persistence</div>
+                            <div class="setting-subtext">Manage saved sector clearance in local browser storage</div>
+                            <div class="settings-action-buttons">
+                                <button id="btnResetSaveData" class="btn btn-secondary btn-small btn-danger">
+                                    🗑 CLEAR SAVE DATA
+                                </button>
+                                <button id="btnSettingsUnlockAll" class="btn btn-secondary btn-small">
+                                    🔓 UNLOCK ALL SHAFTS
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button id="btnBackFromSettings" class="btn btn-secondary">
+                            ← BACK TO MAIN MENU
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Overlay 5: Credits -->
+            <div id="creditsOverlay" class="game-overlay hidden">
+                <div class="overlay-modal industrial-terminal">
+                    <div class="hazard-stripe-bar"></div>
+                    <div class="modal-badge">MINING OPERATIONS DIRECTORY</div>
+                    <h2 class="modal-title">COBALT MINE CREDITS</h2>
+                    <p class="modal-desc">Deep-core engineering and technical specifications.</p>
+
+                    <div class="credits-scrollable">
+                        <div class="credit-section">
+                            <div class="credit-role">CORE ENGINE ARCHITECTURE</div>
+                            <div class="credit-name">HTML5 Canvas 2D &amp; Web Audio API</div>
+                            <div class="credit-detail">Fixed 60 FPS Game Loop, Decoupled Timestep, High-DPI Scaling</div>
+                        </div>
+
+                        <div class="credit-section">
+                            <div class="credit-role">LEVEL SCHEMATICS &amp; TOPOLOGY</div>
+                            <div class="credit-name">Cobalt Extraction Framework</div>
+                            <div class="credit-detail">
+                                Shaft 1: The First Connection<br>
+                                Shaft 2: The Magnetic Crisis<br>
+                                Shaft 3: The Supply Network
+                            </div>
+                        </div>
+
+                        <div class="credit-section">
+                            <div class="credit-role">AUDIO SYNTHESIS &amp; ACOUSTICS</div>
+                            <div class="credit-name">Real-Time WebAudio Synthesizer</div>
+                            <div class="credit-detail">Procedural Sawtooth Rumble, Square Waves, Sine Relays</div>
+                        </div>
+
+                        <div class="credit-section">
+                            <div class="credit-role">VISUAL ART &amp; INDUSTRIAL DESIGN</div>
+                            <div class="credit-name">Cobalt Mine UI Systems</div>
+                            <div class="credit-detail">Heavy Industrial Rivets, Hazard Stripes, Bioluminescent Cyan</div>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button id="btnBackFromCredits" class="btn btn-secondary">
+                            ← BACK TO MAIN MENU
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Overlay 6: Pause Menu -->
             <div id="pauseOverlay" class="game-overlay hidden">
-                <div class="overlay-modal">
+                <div class="overlay-modal industrial-terminal">
+                    <div class="hazard-stripe-bar"></div>
                     <h2 class="modal-title">EXTRACTION PAUSED</h2>
-                    <p class="modal-desc">Engine loop is idling. Virtual coordinates and assets remain preserved.</p>
+                    <p class="modal-desc">Drill matrix idling. Virtual coordinates and assets remain preserved.</p>
 
                     <div class="menu-button-group">
-                        <button id="btnResume" class="btn btn-primary">RESUME OPERATION</button>
-                        <button id="btnRestart" class="btn btn-secondary">RESTART SHAFT</button>
-                        <button id="btnQuitToMenu" class="btn btn-secondary">EXIT TO MENU</button>
+                        <button id="btnResume" class="btn btn-primary btn-industrial">
+                            <span class="btn-icon-lead">▶</span> RESUME OPERATION
+                        </button>
+                        <button id="btnPauseLevelSelect" class="btn btn-secondary btn-industrial">
+                            <span class="btn-icon-lead">⛏</span> SHAFT SELECTION
+                        </button>
+                        <button id="btnRestart" class="btn btn-secondary btn-industrial">
+                            <span class="btn-icon-lead">🔄</span> RESTART SHAFT
+                        </button>
+                        <button id="btnQuitToMenu" class="btn btn-secondary btn-industrial">
+                            <span class="btn-icon-lead">⏏</span> ABORT TO MAIN MENU
+                        </button>
                     </div>
                 </div>
             </div>
@@ -160,9 +434,9 @@
 
         <!-- Footer Control Guide -->
         <footer class="hud-footer">
-            <div class="footer-control"><kbd>ESC</kbd> / <kbd>P</kbd> Pause</div>
+            <div class="footer-control"><kbd>ESC</kbd> / <kbd>P</kbd> Menu / Pause</div>
             <div class="footer-control"><kbd>F3</kbd> / <kbd>B</kbd> Toggle Diagnostics</div>
-            <div class="footer-control"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / Arrows View &amp; Staging</div>
+            <div class="footer-control"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / Arrows Staging &amp; Pan</div>
             <div class="footer-control"><kbd>SPACE</kbd> / <kbd>E</kbd> Action Handlers</div>
         </footer>
     </div>

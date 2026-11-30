@@ -18,6 +18,12 @@
             this.totalCount = 0;
             this.audioContext = null;
             this.isAudioUnlocked = false;
+
+            // Audio volume settings
+            this.sfxVolume = 0.8;
+            this.ambientVolume = 0.5;
+            this.ambientOscillator = null;
+            this.ambientGain = null;
         }
 
         /**
@@ -282,11 +288,48 @@
             return canvas;
         }
 
+        setSfxVolume(vol) {
+            this.sfxVolume = Math.max(0, Math.min(1, vol));
+        }
+
+        setAmbientVolume(vol) {
+            this.ambientVolume = Math.max(0, Math.min(1, vol));
+            if (this.ambientGain && this.audioContext) {
+                this.ambientGain.gain.setValueAtTime(this.ambientVolume * 0.12, this.audioContext.currentTime);
+            }
+        }
+
+        startSubterraneanAmbience() {
+            if (!this.audioContext || !this.isAudioUnlocked || this.ambientOscillator) return;
+            try {
+                const now = this.audioContext.currentTime;
+                this.ambientOscillator = this.audioContext.createOscillator();
+                this.ambientGain = this.audioContext.createGain();
+
+                this.ambientOscillator.type = 'sawtooth';
+                this.ambientOscillator.frequency.setValueAtTime(55, now); // Low 55Hz subterranean rumble
+
+                // Lowpass filter for deep cave resonance
+                const filter = this.audioContext.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(160, now);
+
+                this.ambientOscillator.connect(filter);
+                filter.connect(this.ambientGain);
+                this.ambientGain.connect(this.audioContext.destination);
+
+                this.ambientGain.gain.setValueAtTime(this.ambientVolume * 0.08, now);
+                this.ambientOscillator.start();
+            } catch (e) {
+                // Ignore if audio permissions not yet granted
+            }
+        }
+
         /**
          * Synthesize procedural sound effects using Web Audio API
          */
         playSynthesizedSound(type) {
-            if (!this.audioContext || !this.isAudioUnlocked) return;
+            if (!this.audioContext || !this.isAudioUnlocked || this.sfxVolume <= 0) return;
 
             try {
                 const now = this.audioContext.currentTime;
@@ -296,12 +339,50 @@
                 osc.connect(gain);
                 gain.connect(this.audioContext.destination);
 
+                const baseGain = this.sfxVolume;
+
                 switch(type) {
+                    case 'ui_hover':
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(880, now);
+                        osc.frequency.exponentialRampToValueAtTime(1200, now + 0.02);
+                        gain.gain.setValueAtTime(baseGain * 0.04, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.025);
+                        osc.start(now);
+                        osc.stop(now + 0.03);
+                        break;
+                    case 'ui_click':
+                        osc.type = 'square';
+                        osc.frequency.setValueAtTime(420, now);
+                        osc.frequency.exponentialRampToValueAtTime(180, now + 0.06);
+                        gain.gain.setValueAtTime(baseGain * 0.15, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+                        osc.start(now);
+                        osc.stop(now + 0.08);
+                        break;
+                    case 'ui_denied':
+                        osc.type = 'sawtooth';
+                        osc.frequency.setValueAtTime(130, now);
+                        osc.frequency.setValueAtTime(110, now + 0.08);
+                        gain.gain.setValueAtTime(baseGain * 0.22, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+                        osc.start(now);
+                        osc.stop(now + 0.21);
+                        break;
+                    case 'ui_back':
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(480, now);
+                        osc.frequency.exponentialRampToValueAtTime(240, now + 0.1);
+                        gain.gain.setValueAtTime(baseGain * 0.15, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+                        osc.start(now);
+                        osc.stop(now + 0.11);
+                        break;
                     case 'mine_strike':
                         osc.type = 'triangle';
                         osc.frequency.setValueAtTime(320, now);
                         osc.frequency.exponentialRampToValueAtTime(80, now + 0.12);
-                        gain.gain.setValueAtTime(0.3, now);
+                        gain.gain.setValueAtTime(baseGain * 0.3, now);
                         gain.gain.exponentialRampToValueAtTime(0.01, now + 0.12);
                         osc.start(now);
                         osc.stop(now + 0.13);
@@ -310,7 +391,7 @@
                         osc.type = 'sine';
                         osc.frequency.setValueAtTime(520, now);
                         osc.frequency.exponentialRampToValueAtTime(1040, now + 0.18);
-                        gain.gain.setValueAtTime(0.25, now);
+                        gain.gain.setValueAtTime(baseGain * 0.25, now);
                         gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
                         osc.start(now);
                         osc.stop(now + 0.21);
@@ -320,18 +401,10 @@
                         osc.frequency.setValueAtTime(440, now);
                         osc.frequency.setValueAtTime(660, now + 0.1);
                         osc.frequency.setValueAtTime(880, now + 0.2);
-                        gain.gain.setValueAtTime(0.2, now);
+                        gain.gain.setValueAtTime(baseGain * 0.2, now);
                         gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
                         osc.start(now);
                         osc.stop(now + 0.45);
-                        break;
-                    case 'ui_click':
-                        osc.type = 'square';
-                        osc.frequency.setValueAtTime(400, now);
-                        gain.gain.setValueAtTime(0.1, now);
-                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
-                        osc.start(now);
-                        osc.stop(now + 0.06);
                         break;
                 }
             } catch(e) {

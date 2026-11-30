@@ -22,8 +22,74 @@
             this.cobaltTotal = 0;
             this.levelCompleted = false;
 
-            // Load initial level metadata
+            // Progression & Level Unlocking System
+            this.STORAGE_KEY = 'cobalt_mine_progression_v1';
+            this.maxUnlockedLevel = this._loadSavedProgress();
+
+            // Load initial level metadata (default to highest unlocked level or level 1)
             this.loadLevel(1);
+        }
+
+        _loadSavedProgress() {
+            try {
+                const saved = localStorage.getItem(this.STORAGE_KEY);
+                if (saved) {
+                    const parsed = parseInt(saved, 10);
+                    if (!isNaN(parsed) && parsed >= 1 && parsed <= 3) {
+                        return parsed;
+                    }
+                }
+            } catch (e) {
+                console.warn('LevelManager: localStorage unavailable, defaulting progression to Level 1.', e);
+            }
+            return 1;
+        }
+
+        _saveProgress() {
+            try {
+                localStorage.setItem(this.STORAGE_KEY, this.maxUnlockedLevel.toString());
+            } catch (e) {
+                console.warn('LevelManager: Could not save progression to localStorage.', e);
+            }
+        }
+
+        isLevelUnlocked(levelId) {
+            return levelId <= this.maxUnlockedLevel;
+        }
+
+        unlockLevel(levelId) {
+            if (levelId > this.maxUnlockedLevel && levelId <= this.getLevelCount()) {
+                this.maxUnlockedLevel = levelId;
+                this._saveProgress();
+                console.log(`LevelManager: Unlocked Level ${levelId}!`);
+                return true;
+            }
+            return false;
+        }
+
+        completeCurrentLevel() {
+            this.levelCompleted = true;
+            const nextLevelId = this.currentLevelId + 1;
+            if (nextLevelId <= this.getLevelCount()) {
+                this.unlockLevel(nextLevelId);
+            }
+        }
+
+        resetProgress() {
+            this.maxUnlockedLevel = 1;
+            this._saveProgress();
+            this.loadLevel(1);
+            console.log('LevelManager: Progression reset to Level 1.');
+        }
+
+        unlockAllLevels() {
+            this.maxUnlockedLevel = this.getLevelCount();
+            this._saveProgress();
+            console.log('LevelManager: All levels unlocked for testing.');
+        }
+
+        getHighestUnlockedLevel() {
+            return this.maxUnlockedLevel;
         }
 
         loadLevel(levelId) {
