@@ -29,6 +29,7 @@
         description: "Align two survey stations across the chasm and deliver three cobalt chunks to the output chute.",
         prerequisite: null,
         magneticTremors: false,
+        tutorial: true,
         tileSize: 32,
         cols: 30,
         rows: 17,

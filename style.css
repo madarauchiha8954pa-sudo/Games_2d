@@ -230,6 +230,42 @@ html, body {
     font-weight: 700;
 }
 
+.tutorial-panel {
+    margin-top: 0.45rem;
+    padding: 0.45rem 0.55rem;
+    background: rgba(0, 240, 255, 0.08);
+    border: 1px solid rgba(0, 240, 255, 0.3);
+    border-radius: 3px;
+}
+
+.tutorial-panel.hidden {
+    display: none;
+}
+
+.tutorial-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--cobalt-glow);
+    font-weight: 700;
+}
+
+.tutorial-text {
+    margin-top: 0.25rem;
+    color: #ffffff;
+    line-height: 1.4;
+}
+
+.tutorial-dismiss {
+    padding: 0 0.25rem;
+    color: var(--text-muted);
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+    font: inherit;
+    pointer-events: auto;
+}
+
 .gameplay-controls {
     display: flex;
     flex-wrap: wrap;

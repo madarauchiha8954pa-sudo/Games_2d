@@ -45,6 +45,11 @@
                 }
             );
             this.oreTransportSystem.loadLevel(this.levelManager.getCurrentLevelData());
+            this.tutorialSystem = new window.CobaltMine.TutorialSystem(
+                this.gameState,
+                this.theodoliteSystem
+            );
+            this.tutorialSystem.loadLevel(this.levelManager.getCurrentLevelData());
 
             // Settings & Configuration state
             this.settings = {
@@ -81,6 +86,10 @@
                 oreProgress: document.getElementById('oreProgress'),
                 stationStatus: document.getElementById('stationStatus'),
                 gameplayFeedback: document.getElementById('gameplayFeedback'),
+                tutorialPanel: document.getElementById('tutorialPanel'),
+                tutorialStep: document.getElementById('tutorialStep'),
+                tutorialText: document.getElementById('tutorialText'),
+                btnDismissTutorial: document.getElementById('btnDismissTutorial'),
 
                 // Overlays
                 menuOverlay: document.getElementById('menuOverlay'),
@@ -325,6 +334,7 @@
 
                     this.theodoliteSystem.update(dt);
                     this.oreTransportSystem.update(dt);
+                    this.tutorialSystem.update(dt);
 
                     // Keep camera centered near spawn point
                     const spawn = this.levelManager.getPlayerSpawn();
@@ -453,6 +463,7 @@
             if (this.ui.btnCheatResetProgress) {
                 this.ui.btnCheatResetProgress.addEventListener('click', () => {
                     this.levelManager.resetProgress();
+                    this.loadLevel(1);
                     this.assetManager.playSynthesizedSound('ui_click');
                     this._refreshLevelSelectUI();
                     this._updateUIDisplay();
@@ -513,6 +524,7 @@
             if (this.ui.btnResetSaveData) {
                 this.ui.btnResetSaveData.addEventListener('click', () => {
                     this.levelManager.resetProgress();
+                    this.loadLevel(1);
                     this.assetManager.playSynthesizedSound('ui_denied');
                     alert('Cobalt Mine: Local campaign clearance reset to Shaft 1.');
                     this._refreshLevelSelectUI();
@@ -553,6 +565,14 @@
                 });
             }
 
+            if (this.ui.btnDismissTutorial) {
+                this.ui.btnDismissTutorial.addEventListener('click', () => {
+                    this.tutorialSystem.dismiss();
+                    this.assetManager.playSynthesizedSound('ui_click');
+                    this._updateGameplayHud();
+                });
+            }
+
             if (this.ui.btnPauseLevelSelect) {
                 this.ui.btnPauseLevelSelect.addEventListener('click', () => {
                     this.assetManager.playSynthesizedSound('ui_click');
@@ -563,8 +583,7 @@
             if (this.ui.btnRestart) {
                 this.ui.btnRestart.addEventListener('click', () => {
                     this.assetManager.playSynthesizedSound('ui_click');
-                    this.levelManager.restartLevel();
-                    this._centerCameraOnCurrentLevel();
+                    this.loadLevel(this.levelManager.currentLevelId);
                     this.stateManager.changeState(window.CobaltMine.GameStates.PLAYING);
                 });
             }
@@ -629,6 +648,7 @@
             if (success) {
                 this.theodoliteSystem.loadStations(this.levelManager.getCurrentLevelData().theodolites || []);
                 this.oreTransportSystem.loadLevel(this.levelManager.getCurrentLevelData());
+                this.tutorialSystem.loadLevel(this.levelManager.getCurrentLevelData());
                 this._centerCameraOnCurrentLevel();
                 this._updateUIDisplay();
                 // Trigger seismic tremor if enabled in settings
@@ -761,6 +781,15 @@
             }
             if (this.ui.gameplayFeedback) {
                 this.ui.gameplayFeedback.textContent = this.theodoliteSystem.message;
+            }
+            if (this.ui.tutorialPanel) {
+                this.ui.tutorialPanel.classList.toggle('hidden', !this.tutorialSystem.isActive());
+            }
+            if (this.ui.tutorialStep) {
+                this.ui.tutorialStep.textContent = this.tutorialSystem.getStepLabel();
+            }
+            if (this.ui.tutorialText) {
+                this.ui.tutorialText.textContent = this.tutorialSystem.getCurrentStep();
             }
         }
 

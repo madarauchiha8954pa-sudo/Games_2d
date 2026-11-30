@@ -9,6 +9,7 @@
 
     class InputManager {
         constructor() {
+            this.gameCanvas = document.getElementById('gameCanvas');
             this.keysDown = new Set();
             this.keysJustPressed = new Set();
             this.keysJustReleased = new Set();
@@ -85,7 +86,7 @@
             window.addEventListener('mousedown', (e) => {
                 if (e.button === 0) {
                     this.mouse.isDown = true;
-                    this.mouse.justClicked = true;
+                    this.mouse.justClicked = e.target === this.gameCanvas;
                 } else if (e.button === 2) {
                     this.mouse.rightDown = true;
                 }
