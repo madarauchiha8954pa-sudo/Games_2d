@@ -35,6 +35,16 @@
                 this.gameState
             );
             this.theodoliteSystem.loadStations(this.levelManager.getCurrentLevelData().theodolites || []);
+            this.oreTransportSystem = new window.CobaltMine.OreTransportSystem(
+                this.physics,
+                this.theodoliteSystem,
+                this.gameState,
+                () => {
+                    this.levelManager.cobaltCollected++;
+                    this._updateUIDisplay();
+                }
+            );
+            this.oreTransportSystem.loadLevel(this.levelManager.getCurrentLevelData());
 
             // Settings & Configuration state
             this.settings = {
@@ -305,6 +315,7 @@
                     }
 
                     this.theodoliteSystem.update(dt);
+                    this.oreTransportSystem.update(dt);
 
                     // Keep camera centered near spawn point
                     const spawn = this.levelManager.getPlayerSpawn();
@@ -608,6 +619,7 @@
             const success = this.levelManager.loadLevel(levelId);
             if (success) {
                 this.theodoliteSystem.loadStations(this.levelManager.getCurrentLevelData().theodolites || []);
+                this.oreTransportSystem.loadLevel(this.levelManager.getCurrentLevelData());
                 this._centerCameraOnCurrentLevel();
                 this._updateUIDisplay();
                 // Trigger seismic tremor if enabled in settings
@@ -726,6 +738,7 @@
             this.levelManager.render(renderer, dt);
             if (this.stateManager.is(window.CobaltMine.GameStates.PLAYING)) {
                 this.theodoliteSystem.render(renderer);
+                this.oreTransportSystem.render(renderer);
             }
 
             // Allow active state to inject custom world drawing

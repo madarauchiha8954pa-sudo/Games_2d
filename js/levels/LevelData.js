@@ -44,12 +44,15 @@
         stats: {
             requiredCobalt: 5,
             totalCobaltNodes: 5,
+            requiredOre: 3,
             hazardCount: 2
         },
         theodolites: [
             { id: 'station-a', label: 'STATION A', x: 384, y: 360, radius: 24 },
             { id: 'station-b', label: 'STATION B', x: 672, y: 360, radius: 24 }
         ],
+        oreSource: { x: 320, y: 360 },
+        outputChute: { x: 832, y: 280 },
 
         // Atmospheric Chasms / Abyssal Pits
         chasms: [

@@ -1,0 +1,41 @@
+const assert = require('assert');
+
+global.window = global;
+global.CobaltMine = {};
+require('../js/engine/PhysicsSystem.js');
+require('../js/levels/LevelData.js');
+require('../js/game/OreTransportSystem.js');
+
+const gameState = {
+    objectives: { connected: false, oreDelivered: 0 },
+    resetObjectives(objectives) {
+        this.objectives = { ...objectives };
+    },
+    setObjective(name, value) {
+        this.objectives[name] = value;
+    }
+};
+let bridge = null;
+let deliveries = 0;
+const theodoliteSystem = { getBridge: () => bridge };
+const transport = new CobaltMine.OreTransportSystem(
+    new CobaltMine.PhysicsSystem(),
+    theodoliteSystem,
+    gameState,
+    () => deliveries++
+);
+
+assert.strictEqual(transport.loadLevel(CobaltMine.Levels[1]), true);
+transport.update(1);
+assert.strictEqual(gameState.objectives.oreDelivered, 0);
+
+bridge = { x1: 384, y1: 360, x2: 672, y2: 360 };
+for (let frame = 0; frame < 200; frame++) transport.update(0.1);
+assert.strictEqual(gameState.objectives.oreRequired, 3);
+assert.strictEqual(gameState.objectives.oreDelivered, 3);
+assert.strictEqual(deliveries, 3);
+assert.ok(transport.ores.every(ore => ore.delivered));
+
+transport.update(1);
+assert.strictEqual(gameState.objectives.oreDelivered, 3);
+console.log('Ore transport and delivery tests passed.');
