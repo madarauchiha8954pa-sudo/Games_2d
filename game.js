@@ -399,17 +399,20 @@
                     this._updateUIDisplay();
                     const level = this.levelManager.getCurrentLevelData();
                     if (this.ui.completionBadge) {
-                        this.ui.completionBadge.textContent = `SHAFT 0${level.id} SECURED`;
+                        this.ui.completionBadge.textContent =
+                            `SHAFT ${String(level.id).padStart(2, '0')} SECURED`;
                     }
                     if (this.ui.completionTitle) {
-                        this.ui.completionTitle.textContent = level.id === 2
-                            ? 'SUPPLY NETWORK STABLE'
-                            : 'CONNECTION COMPLETE';
+                        this.ui.completionTitle.textContent = level.id === 3
+                            ? 'THREE-CHUTE EXTRACTION SECURED'
+                            : level.id === 2 ? 'SUPPLY NETWORK STABLE' : 'CONNECTION COMPLETE';
                     }
                     if (this.ui.completionDescription) {
-                        this.ui.completionDescription.textContent = level.id === 2
-                            ? 'Both cobalt output quotas are filled and the extraction network is online.'
-                            : 'The laser viaduct is stable and the cobalt shipment reached the output chute.';
+                        this.ui.completionDescription.textContent = level.id === 3
+                            ? 'All three destination quotas are filled. The deep supply network is secured.'
+                            : level.id === 2
+                                ? 'Both cobalt output quotas are filled and the extraction network is online.'
+                                : 'The laser viaduct is stable and the cobalt shipment reached the output chute.';
                     }
                     if (this.ui.completionStats) {
                         const objectives = this.gameState.objectives;

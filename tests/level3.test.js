@@ -3,6 +3,7 @@ const assert = require('assert');
 global.window = global;
 global.CobaltMine = {};
 require('../js/engine/PhysicsSystem.js');
+require('../js/engine/GameState.js');
 require('../js/levels/LevelData.js');
 require('../js/game/OreTransportSystem.js');
 
@@ -45,4 +46,21 @@ assert.deepStrictEqual(
         'west-output', 'core-output', 'east-output']
 );
 assert.strictEqual(transport._buildRoute(transport.outputs[0])[1].isConveyor, true);
+
+const completionState = new CobaltMine.GameState();
+completionState.resetObjectives({
+    connected: true,
+    oreRequired: 9,
+    oreDelivered: 9,
+    oreLost: 0,
+    outputQuotas: { 'west-output': 3, 'core-output': 3, 'east-output': 3 },
+    deliveriesByOutput: { 'west-output': 3, 'core-output': 3, 'east-output': 2 }
+});
+assert.strictEqual(completionState.areObjectivesComplete(), false);
+completionState.setObjective('deliveriesByOutput', {
+    'west-output': 3,
+    'core-output': 3,
+    'east-output': 3
+});
+assert.strictEqual(completionState.areObjectivesComplete(), true);
 console.log('Level 3 supply network tests passed.');
