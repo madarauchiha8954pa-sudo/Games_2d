@@ -1,7 +1,7 @@
 const assert = require('assert');
 
 global.window = global;
-global.CobaltMine = {};
+global.CobaltTheodolite = {};
 require('../js/engine/PhysicsSystem.js');
 require('../js/levels/LevelData.js');
 require('../js/game/OreTransportSystem.js');
@@ -17,14 +17,14 @@ const gameState = {
 };
 let bridge = null;
 let deliveries = 0;
-const stations = new Map(CobaltMine.Levels[1].theodolites.map(station => [station.id, station]));
+const stations = new Map(CobaltTheodolite.Levels[1].theodolites.map(station => [station.id, station]));
 const theodoliteSystem = {
     getBridge: () => bridge,
     getBridges: () => bridge ? [bridge] : [],
     getStation: id => stations.get(id) || null
 };
-const transport = new CobaltMine.OreTransportSystem(
-    new CobaltMine.PhysicsSystem(),
+const transport = new CobaltTheodolite.OreTransportSystem(
+    new CobaltTheodolite.PhysicsSystem(),
     theodoliteSystem,
     gameState,
     () => deliveries++
@@ -38,7 +38,7 @@ transport.setTremorSystem({
     isSurgeSecured: () => false
 });
 
-assert.strictEqual(transport.loadLevel(CobaltMine.Levels[1]), true);
+assert.strictEqual(transport.loadLevel(CobaltTheodolite.Levels[1]), true);
 transport.update(1);
 assert.strictEqual(gameState.objectives.oreDelivered, 0);
 

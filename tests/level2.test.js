@@ -1,11 +1,11 @@
 const assert = require('assert');
 
 global.window = global;
-global.CobaltMine = {};
+global.CobaltTheodolite = {};
 require('../js/levels/LevelData.js');
 
-const level = global.CobaltMine.Levels[2];
-assert.strictEqual(global.CobaltMine.Levels[1].magneticTremors, false);
+const level = global.CobaltTheodolite.Levels[2];
+assert.strictEqual(global.CobaltTheodolite.Levels[1].magneticTremors, false);
 assert.strictEqual(level.magneticTremors, true);
 assert.ok(level.magneticTremorSettings.warningDuration >= 2);
 assert.ok(level.magneticTremorSettings.oreDisplacement > 7);

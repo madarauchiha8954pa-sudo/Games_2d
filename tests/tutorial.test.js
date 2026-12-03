@@ -1,7 +1,7 @@
 const assert = require('assert');
 
 global.window = global;
-global.CobaltMine = {};
+global.CobaltTheodolite = {};
 require('../js/game/TutorialSystem.js');
 
 const gameState = { objectives: { connected: false, oreDelivered: 0, oreRequired: 3 } };
@@ -11,7 +11,7 @@ const survey = {
     getSelectedStation() { return this.selected; },
     areStationsAligned() { return this.aligned; }
 };
-const tutorial = new CobaltMine.TutorialSystem(gameState, survey);
+const tutorial = new CobaltTheodolite.TutorialSystem(gameState, survey);
 tutorial.loadLevel({ id: 1, tutorial: true });
 assert.strictEqual(tutorial.getCurrentStep(), 'Click a glowing theodolite to select its transit scope.');
 

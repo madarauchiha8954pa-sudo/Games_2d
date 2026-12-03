@@ -1,10 +1,10 @@
-/* Cobalt Mine - Ore Transportation
+/* Cobalt Theodolite - Ore Transportation
  * Routes quota-allocated ore through connected stations to output chutes.
  */
 (function(window) {
     'use strict';
 
-    window.CobaltMine = window.CobaltMine || {};
+    window.CobaltTheodolite = window.CobaltTheodolite || {};
 
     class OreTransportSystem {
         constructor(physics, theodoliteSystem, gameState, onDelivery = () => {}) {
@@ -433,5 +433,5 @@
         }
     }
 
-    window.CobaltMine.OreTransportSystem = OreTransportSystem;
+    window.CobaltTheodolite.OreTransportSystem = OreTransportSystem;
 })(window);

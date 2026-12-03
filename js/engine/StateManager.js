@@ -1,11 +1,11 @@
-/* Cobalt Mine - State Manager
+/* Cobalt Theodolite - State Manager
  * Finite State Machine managing high-level application states
  * (BOOT, MENU, LEVEL_SELECT, PLAYING, PAUSED, LEVEL_COMPLETE, LEVEL_FAILED)
  */
 (function(window) {
     'use strict';
 
-    window.CobaltMine = window.CobaltMine || {};
+    window.CobaltTheodolite = window.CobaltTheodolite || {};
 
     const GameStates = {
         BOOT: 'BOOT',
@@ -99,6 +99,6 @@
         }
     }
 
-    window.CobaltMine.GameStates = GameStates;
-    window.CobaltMine.StateManager = StateManager;
+    window.CobaltTheodolite.GameStates = GameStates;
+    window.CobaltTheodolite.StateManager = StateManager;
 })(window);

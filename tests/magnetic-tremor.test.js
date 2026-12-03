@@ -1,10 +1,10 @@
 const assert = require('assert');
 
 global.window = global;
-global.CobaltMine = {};
+global.CobaltTheodolite = {};
 require('../js/game/MagneticTremorSystem.js');
 
-const tremors = new CobaltMine.MagneticTremorSystem();
+const tremors = new CobaltTheodolite.MagneticTremorSystem();
 tremors.loadLevel({
     magneticTremors: true,
     magneticTremorSettings: {

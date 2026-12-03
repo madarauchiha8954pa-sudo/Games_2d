@@ -1,10 +1,10 @@
 const assert = require('assert');
 
 global.window = global;
-global.CobaltMine = {};
+global.CobaltTheodolite = {};
 require('../js/engine/GameState.js');
 
-const state = new CobaltMine.GameState();
+const state = new CobaltTheodolite.GameState();
 state.resetObjectives({
     connected: true,
     oreDelivered: 0,

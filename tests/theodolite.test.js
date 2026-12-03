@@ -1,7 +1,7 @@
 const assert = require('assert');
 
 global.window = global;
-global.CobaltMine = {};
+global.CobaltTheodolite = {};
 require('../js/game/TheodoliteSystem.js');
 
 const input = {
@@ -17,7 +17,7 @@ const input = {
 };
 const renderer = { camera: { x: 20, y: 10 } };
 const gameState = { objectives: {}, setObjective(name, value) { this.objectives[name] = value; } };
-const system = new CobaltMine.TheodoliteSystem(input, renderer, gameState);
+const system = new CobaltTheodolite.TheodoliteSystem(input, renderer, gameState);
 system.loadStations([
     { id: 'a', x: 120, y: 90 },
     { id: 'b', x: 220, y: 90 }
@@ -68,7 +68,7 @@ assert.throws(() => system.loadStations([
 ]), /duplicate station ID/);
 assert.throws(() => system.loadStations([{ id: 'radius', x: 0, y: 0, radius: 0 }]), RangeError);
 
-const multi = new CobaltMine.TheodoliteSystem(input, renderer, gameState);
+const multi = new CobaltTheodolite.TheodoliteSystem(input, renderer, gameState);
 multi.loadStations([
     { id: 'west', x: 100, y: 100 },
     { id: 'middle', x: 200, y: 100 },

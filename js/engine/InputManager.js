@@ -1,11 +1,11 @@
-/* Cobalt Mine - Input Manager
+/* Cobalt Theodolite - Input Manager
  * Manages keyboard, mouse, and action mapping with coordinate conversion
  * for responsive virtual canvas resolution.
  */
 (function(window) {
     'use strict';
 
-    window.CobaltMine = window.CobaltMine || {};
+    window.CobaltTheodolite = window.CobaltTheodolite || {};
 
     class InputManager {
         constructor() {
@@ -152,5 +152,5 @@
         }
     }
 
-    window.CobaltMine.InputManager = InputManager;
+    window.CobaltTheodolite.InputManager = InputManager;
 })(window);

@@ -1,4 +1,4 @@
-/* Cobalt Mine - Level Data
+/* Cobalt Theodolite - Level Data
  * Complete structural layout and industrial environment definitions for all three shafts:
  *  - Level 1: "The First Connection" (-150m)
  *  - Level 2: "The Magnetic Crisis" (-680m)
@@ -9,7 +9,7 @@
 (function(window) {
     'use strict';
 
-    window.CobaltMine = window.CobaltMine || {};
+    window.CobaltTheodolite = window.CobaltTheodolite || {};
 
     // Tile Legend
     // 0 = Air / Open Cavern Space
@@ -417,7 +417,7 @@
         ]
     };
 
-    window.CobaltMine.Levels = {
+    window.CobaltTheodolite.Levels = {
         1: LEVEL_1,
         2: LEVEL_2,
         3: LEVEL_3

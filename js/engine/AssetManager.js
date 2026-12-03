@@ -1,4 +1,4 @@
-/* Cobalt Mine - Asset Manager
+/* Cobalt Theodolite - Asset Manager
  * Handles loading images, audio, JSON, and creates procedural placeholder
  * fallback sprites and procedural synthesized sound effects so the game
  * runs immediately out of the box with zero external asset dependencies or CORS issues.
@@ -6,7 +6,7 @@
 (function(window) {
     'use strict';
 
-    window.CobaltMine = window.CobaltMine || {};
+    window.CobaltTheodolite = window.CobaltTheodolite || {};
 
     class AssetManager {
         constructor() {
@@ -436,5 +436,5 @@
         }
     }
 
-    window.CobaltMine.AssetManager = AssetManager;
+    window.CobaltTheodolite.AssetManager = AssetManager;
 })(window);

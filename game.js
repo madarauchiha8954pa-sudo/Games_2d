@@ -1,27 +1,27 @@
-/* Cobalt Mine - Main Game Controller & Architecture Orchestrator
+/* Cobalt Theodolite - Main Game Controller & Architecture Orchestrator
  * Comprehensive multi-screen state transitions, level locking & prerequisites,
  * industrial underground UI controls, settings persistence, and WebAudio integration.
  */
 (function(window) {
     'use strict';
 
-    window.CobaltMine = window.CobaltMine || {};
+    window.CobaltTheodolite = window.CobaltTheodolite || {};
 
-    class CobaltMineApp {
+    class CobaltTheodoliteApp {
         constructor() {
             this.canvas = document.getElementById('gameCanvas');
             if (!this.canvas) {
-                throw new Error('CobaltMineApp: Canvas element #gameCanvas not found.');
+                throw new Error('CobaltTheodoliteApp: Canvas element #gameCanvas not found.');
             }
 
             // Core Engine Systems
-            this.assetManager = new window.CobaltMine.AssetManager();
-            this.renderer = new window.CobaltMine.Renderer(this.canvas, 960, 540);
+            this.assetManager = new window.CobaltTheodolite.AssetManager();
+            this.renderer = new window.CobaltTheodolite.Renderer(this.canvas, 960, 540);
             this.cameraPanOffsetX = 0;
-            this.input = new window.CobaltMine.InputManager();
-            this.gameState = new window.CobaltMine.GameState();
-            this.stateManager = new window.CobaltMine.StateManager(this.gameState);
-            this.physics = new window.CobaltMine.PhysicsSystem();
+            this.input = new window.CobaltTheodolite.InputManager();
+            this.gameState = new window.CobaltTheodolite.GameState();
+            this.stateManager = new window.CobaltTheodolite.StateManager(this.gameState);
+            this.physics = new window.CobaltTheodolite.PhysicsSystem();
 
             // Connect input coordinate conversion with renderer virtual resolution
             this.input.setCoordinateConverter((clientX, clientY) => {
@@ -29,16 +29,16 @@
             });
 
             // Level Manager with Progression System
-            this.levelManager = new window.CobaltMine.LevelManager(this.assetManager, this.renderer, this.gameState);
-            this.theodoliteSystem = new window.CobaltMine.TheodoliteSystem(
+            this.levelManager = new window.CobaltTheodolite.LevelManager(this.assetManager, this.renderer, this.gameState);
+            this.theodoliteSystem = new window.CobaltTheodolite.TheodoliteSystem(
                 this.input,
                 this.renderer,
                 this.gameState
             );
             this.theodoliteSystem.loadStations(this.levelManager.getCurrentLevelData().theodolites || []);
-            this.magneticTremorSystem = new window.CobaltMine.MagneticTremorSystem();
+            this.magneticTremorSystem = new window.CobaltTheodolite.MagneticTremorSystem();
             this.magneticTremorSystem.loadLevel(this.levelManager.getCurrentLevelData());
-            this.oreTransportSystem = new window.CobaltMine.OreTransportSystem(
+            this.oreTransportSystem = new window.CobaltTheodolite.OreTransportSystem(
                 this.physics,
                 this.theodoliteSystem,
                 this.gameState,
@@ -49,7 +49,7 @@
             );
             this.oreTransportSystem.setTremorSystem(this.magneticTremorSystem);
             this.oreTransportSystem.loadLevel(this.levelManager.getCurrentLevelData());
-            this.tutorialSystem = new window.CobaltMine.TutorialSystem(
+            this.tutorialSystem = new window.CobaltTheodolite.TutorialSystem(
                 this.gameState,
                 this.theodoliteSystem
             );
@@ -65,7 +65,7 @@
             this._loadSettings();
 
             // Game Loop
-            this.loop = new window.CobaltMine.GameLoop(
+            this.loop = new window.CobaltTheodolite.GameLoop(
                 (dt) => this.update(dt),
                 (dt) => this.render(dt)
             );
@@ -166,7 +166,7 @@
         }
 
         init() {
-            console.log('%c COBALT MINE %c Underground Industrial Engine Initializing...', 'background: #00f0ff; color: #000; font-weight: bold; padding: 2px 4px;', 'color: #00f0ff;');
+            console.log('%c COBALT THEODOLITE %c Underground Industrial Engine Initializing...', 'background: #00f0ff; color: #000; font-weight: bold; padding: 2px 4px;', 'color: #00f0ff;');
 
             // 1. Initialize Asset Pipeline (Procedural textures created immediately)
             this.assetManager.createProceduralSprites();
@@ -186,12 +186,12 @@
             this._applySettingsToUI();
 
             // 6. Start in MENU state
-            this.stateManager.changeState(window.CobaltMine.GameStates.MENU);
+            this.stateManager.changeState(window.CobaltTheodolite.GameStates.MENU);
 
             // 7. Start the Game Loop
             this.loop.start();
 
-            console.log('CobaltMineApp: Initialized successfully with complete multi-screen navigation.');
+            console.log('CobaltTheodoliteApp: Initialized successfully with complete multi-screen navigation.');
         }
 
         _loadSettings() {
@@ -202,7 +202,7 @@
                     this.settings = Object.assign(this.settings, parsed);
                 }
             } catch (e) {
-                console.warn('CobaltMineApp: Could not load saved settings.', e);
+                console.warn('CobaltTheodoliteApp: Could not load saved settings.', e);
             }
         }
 
@@ -210,7 +210,7 @@
             try {
                 localStorage.setItem('cobalt_mine_settings_v1', JSON.stringify(this.settings));
             } catch (e) {
-                console.warn('CobaltMineApp: Could not save settings.', e);
+                console.warn('CobaltTheodoliteApp: Could not save settings.', e);
             }
         }
 
@@ -239,7 +239,7 @@
         }
 
         _setupStates() {
-            const States = window.CobaltMine.GameStates;
+            const States = window.CobaltTheodolite.GameStates;
 
             // BOOT STATE
             this.stateManager.registerState(States.BOOT, {
@@ -495,35 +495,35 @@
                     // Launch current selected or highest unlocked level
                     const targetLevel = this.levelManager.currentLevelId || 1;
                     this.loadLevel(targetLevel);
-                    this.stateManager.changeState(window.CobaltMine.GameStates.PLAYING);
+                    this.stateManager.changeState(window.CobaltTheodolite.GameStates.PLAYING);
                 });
             }
 
             if (this.ui.btnLevelSelect) {
                 this.ui.btnLevelSelect.addEventListener('click', () => {
                     this.assetManager.playSynthesizedSound('ui_click');
-                    this.stateManager.changeState(window.CobaltMine.GameStates.LEVEL_SELECT);
+                    this.stateManager.changeState(window.CobaltTheodolite.GameStates.LEVEL_SELECT);
                 });
             }
 
             if (this.ui.btnInstructions) {
                 this.ui.btnInstructions.addEventListener('click', () => {
                     this.assetManager.playSynthesizedSound('ui_click');
-                    this.stateManager.changeState(window.CobaltMine.GameStates.INSTRUCTIONS);
+                    this.stateManager.changeState(window.CobaltTheodolite.GameStates.INSTRUCTIONS);
                 });
             }
 
             if (this.ui.btnSettings) {
                 this.ui.btnSettings.addEventListener('click', () => {
                     this.assetManager.playSynthesizedSound('ui_click');
-                    this.stateManager.changeState(window.CobaltMine.GameStates.SETTINGS);
+                    this.stateManager.changeState(window.CobaltTheodolite.GameStates.SETTINGS);
                 });
             }
 
             if (this.ui.btnCredits) {
                 this.ui.btnCredits.addEventListener('click', () => {
                     this.assetManager.playSynthesizedSound('ui_click');
-                    this.stateManager.changeState(window.CobaltMine.GameStates.CREDITS);
+                    this.stateManager.changeState(window.CobaltTheodolite.GameStates.CREDITS);
                 });
             }
 
@@ -531,7 +531,7 @@
             if (this.ui.btnBackFromLevelSelect) {
                 this.ui.btnBackFromLevelSelect.addEventListener('click', () => {
                     this.assetManager.playSynthesizedSound('ui_back');
-                    this.stateManager.changeState(window.CobaltMine.GameStates.MENU);
+                    this.stateManager.changeState(window.CobaltTheodolite.GameStates.MENU);
                 });
             }
 
@@ -552,7 +552,7 @@
 
                     this.assetManager.playSynthesizedSound('level_transition');
                     this.loadLevel(levelId);
-                    this.stateManager.changeState(window.CobaltMine.GameStates.PLAYING);
+                    this.stateManager.changeState(window.CobaltTheodolite.GameStates.PLAYING);
                 });
             });
 
@@ -580,7 +580,7 @@
             if (this.ui.btnBackFromInstructions) {
                 this.ui.btnBackFromInstructions.addEventListener('click', () => {
                     this.assetManager.playSynthesizedSound('ui_back');
-                    this.stateManager.changeState(window.CobaltMine.GameStates.MENU);
+                    this.stateManager.changeState(window.CobaltTheodolite.GameStates.MENU);
                 });
             }
 
@@ -632,7 +632,7 @@
                     this.levelManager.resetProgress();
                     this.loadLevel(1);
                     this.assetManager.playSynthesizedSound('ui_denied');
-                    alert('Cobalt Mine: Local campaign clearance reset to Shaft 1.');
+                    alert('Cobalt Theodolite: Local campaign clearance reset to Shaft 1.');
                     this._refreshLevelSelectUI();
                     this._updateUIDisplay();
                 });
@@ -642,7 +642,7 @@
                 this.ui.btnSettingsUnlockAll.addEventListener('click', () => {
                     this.levelManager.unlockAllLevels();
                     this.assetManager.playSynthesizedSound('level_transition');
-                    alert('Cobalt Mine: All 3 extraction shafts unlocked.');
+                    alert('Cobalt Theodolite: All 3 extraction shafts unlocked.');
                     this._refreshLevelSelectUI();
                     this._updateUIDisplay();
                 });
@@ -651,7 +651,7 @@
             if (this.ui.btnBackFromSettings) {
                 this.ui.btnBackFromSettings.addEventListener('click', () => {
                     this.assetManager.playSynthesizedSound('ui_back');
-                    this.stateManager.changeState(window.CobaltMine.GameStates.MENU);
+                    this.stateManager.changeState(window.CobaltTheodolite.GameStates.MENU);
                 });
             }
 
@@ -659,7 +659,7 @@
             if (this.ui.btnBackFromCredits) {
                 this.ui.btnBackFromCredits.addEventListener('click', () => {
                     this.assetManager.playSynthesizedSound('ui_back');
-                    this.stateManager.changeState(window.CobaltMine.GameStates.MENU);
+                    this.stateManager.changeState(window.CobaltTheodolite.GameStates.MENU);
                 });
             }
 
@@ -667,7 +667,7 @@
             if (this.ui.btnResume) {
                 this.ui.btnResume.addEventListener('click', () => {
                     this.assetManager.playSynthesizedSound('ui_click');
-                    this.stateManager.changeState(window.CobaltMine.GameStates.PLAYING);
+                    this.stateManager.changeState(window.CobaltTheodolite.GameStates.PLAYING);
                 });
             }
 
@@ -682,7 +682,7 @@
             if (this.ui.btnPauseLevelSelect) {
                 this.ui.btnPauseLevelSelect.addEventListener('click', () => {
                     this.assetManager.playSynthesizedSound('ui_click');
-                    this.stateManager.changeState(window.CobaltMine.GameStates.LEVEL_SELECT);
+                    this.stateManager.changeState(window.CobaltTheodolite.GameStates.LEVEL_SELECT);
                 });
             }
 
@@ -690,28 +690,28 @@
                 this.ui.btnRestart.addEventListener('click', () => {
                     this.assetManager.playSynthesizedSound('ui_click');
                     this.loadLevel(this.levelManager.currentLevelId);
-                    this.stateManager.changeState(window.CobaltMine.GameStates.PLAYING);
+                    this.stateManager.changeState(window.CobaltTheodolite.GameStates.PLAYING);
                 });
             }
 
             if (this.ui.btnQuitToMenu) {
                 this.ui.btnQuitToMenu.addEventListener('click', () => {
                     this.assetManager.playSynthesizedSound('ui_back');
-                    this.stateManager.changeState(window.CobaltMine.GameStates.MENU);
+                    this.stateManager.changeState(window.CobaltTheodolite.GameStates.MENU);
                 });
             }
 
             if (this.ui.btnContinueAfterLevel) {
                 this.ui.btnContinueAfterLevel.addEventListener('click', () => {
                     this.assetManager.playSynthesizedSound('level_transition');
-                    this.stateManager.changeState(window.CobaltMine.GameStates.LEVEL_SELECT);
+                    this.stateManager.changeState(window.CobaltTheodolite.GameStates.LEVEL_SELECT);
                 });
             }
 
             if (this.ui.btnCompletionToMenu) {
                 this.ui.btnCompletionToMenu.addEventListener('click', () => {
                     this.assetManager.playSynthesizedSound('ui_back');
-                    this.stateManager.changeState(window.CobaltMine.GameStates.MENU);
+                    this.stateManager.changeState(window.CobaltTheodolite.GameStates.MENU);
                 });
             }
 
@@ -719,14 +719,14 @@
                 this.ui.btnRetryAfterFailure.addEventListener('click', () => {
                     this.assetManager.playSynthesizedSound('ui_click');
                     this.loadLevel(this.levelManager.currentLevelId);
-                    this.stateManager.changeState(window.CobaltMine.GameStates.PLAYING);
+                    this.stateManager.changeState(window.CobaltTheodolite.GameStates.PLAYING);
                 });
             }
 
             if (this.ui.btnFailureToMenu) {
                 this.ui.btnFailureToMenu.addEventListener('click', () => {
                     this.assetManager.playSynthesizedSound('ui_back');
-                    this.stateManager.changeState(window.CobaltMine.GameStates.MENU);
+                    this.stateManager.changeState(window.CobaltTheodolite.GameStates.MENU);
                 });
             }
 
@@ -916,7 +916,7 @@
 
         _updateGameplayHud() {
             if (!this.ui.gameplayHud) return;
-            const isPlaying = this.stateManager.is(window.CobaltMine.GameStates.PLAYING);
+            const isPlaying = this.stateManager.is(window.CobaltTheodolite.GameStates.PLAYING);
             this.ui.gameplayHud.classList.toggle('hidden', !isPlaying);
             if (!isPlaying) return;
 
@@ -1018,7 +1018,7 @@
 
             // Render current level geometry, veins, hazards, and portals
             this.levelManager.render(renderer, dt);
-            if (this.stateManager.is(window.CobaltMine.GameStates.PLAYING)) {
+            if (this.stateManager.is(window.CobaltTheodolite.GameStates.PLAYING)) {
                 this.theodoliteSystem.render(renderer);
                 this.oreTransportSystem.render(renderer);
             }
@@ -1061,8 +1061,8 @@
 
     // Expose application to window when DOM is ready
     window.addEventListener('DOMContentLoaded', () => {
-        window.CobaltMineGame = new CobaltMineApp();
+        window.CobaltTheodoliteGame = new CobaltTheodoliteApp();
     });
 
-    window.CobaltMine.CobaltMineApp = CobaltMineApp;
+    window.CobaltTheodolite.CobaltTheodoliteApp = CobaltTheodoliteApp;
 })(window);

@@ -1,10 +1,10 @@
 const assert = require('assert');
 
 global.window = global;
-global.CobaltMine = {};
+global.CobaltTheodolite = {};
 require('../js/levels/LevelData.js');
 
-const level = CobaltMine.Levels[1];
+const level = CobaltTheodolite.Levels[1];
 assert.strictEqual(level.magneticTremors, false);
 assert.strictEqual(level.theodolites.length, 2);
 assert.ok(level.chasms.length > 0);

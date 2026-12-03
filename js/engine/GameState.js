@@ -1,10 +1,10 @@
-/* Cobalt Mine - Central Game State
+/* Cobalt Theodolite - Central Game State
  * Shared campaign, objective, and application status data.
  */
 (function(window) {
     'use strict';
 
-    window.CobaltMine = window.CobaltMine || {};
+    window.CobaltTheodolite = window.CobaltTheodolite || {};
 
     class GameState {
         constructor() {
@@ -115,5 +115,5 @@
         }
     }
 
-    window.CobaltMine.GameState = GameState;
+    window.CobaltTheodolite.GameState = GameState;
 })(window);

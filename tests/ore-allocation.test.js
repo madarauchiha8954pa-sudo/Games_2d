@@ -1,12 +1,12 @@
 const assert = require('assert');
 
 global.window = global;
-global.CobaltMine = {};
+global.CobaltTheodolite = {};
 require('../js/engine/PhysicsSystem.js');
 require('../js/levels/LevelData.js');
 require('../js/game/OreTransportSystem.js');
 
-const level = CobaltMine.Levels[2];
+const level = CobaltTheodolite.Levels[2];
 const stations = new Map(level.theodolites.map(station => [station.id, station]));
 const bridges = [
     { stationAId: 'west-gate', stationBId: 'mid-west' },
@@ -26,8 +26,8 @@ const gameState = {
     }
 };
 let deliveries = 0;
-const transport = new CobaltMine.OreTransportSystem(
-    new CobaltMine.PhysicsSystem(),
+const transport = new CobaltTheodolite.OreTransportSystem(
+    new CobaltTheodolite.PhysicsSystem(),
     theodoliteSystem,
     gameState,
     () => deliveries++

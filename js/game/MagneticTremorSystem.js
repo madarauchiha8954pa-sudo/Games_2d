@@ -1,10 +1,10 @@
-/* Cobalt Mine - Magnetic Tremor Cycle
+/* Cobalt Theodolite - Magnetic Tremor Cycle
  * Gives active magnetic surges a visible warning window before affecting ore.
  */
 (function(window) {
     'use strict';
 
-    window.CobaltMine = window.CobaltMine || {};
+    window.CobaltTheodolite = window.CobaltTheodolite || {};
 
     class MagneticTremorSystem {
         constructor() {
@@ -107,5 +107,5 @@
         }
     }
 
-    window.CobaltMine.MagneticTremorSystem = MagneticTremorSystem;
+    window.CobaltTheodolite.MagneticTremorSystem = MagneticTremorSystem;
 })(window);

@@ -1,11 +1,11 @@
-/* Cobalt Mine - Game Loop
+/* Cobalt Theodolite - Game Loop
  * Robust requestAnimationFrame loop with delta-time clamping,
  * FPS tracking, and decoupled update / render lifecycle steps.
  */
 (function(window) {
     'use strict';
 
-    window.CobaltMine = window.CobaltMine || {};
+    window.CobaltTheodolite = window.CobaltTheodolite || {};
 
     class GameLoop {
         constructor(updateFn, renderFn) {
@@ -103,5 +103,5 @@
         }
     }
 
-    window.CobaltMine.GameLoop = GameLoop;
+    window.CobaltTheodolite.GameLoop = GameLoop;
 })(window);

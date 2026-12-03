@@ -1,4 +1,4 @@
-/* Cobalt Mine - Environment Renderer
+/* Cobalt Theodolite - Environment Renderer
  * Shared visual environment engine for dark deep-crust subterranean mining.
  * Provides reusable procedural drawing routines for:
  *  - Parallax rocky cavern backgrounds & strata
@@ -13,7 +13,7 @@
 (function(window) {
     'use strict';
 
-    window.CobaltMine = window.CobaltMine || {};
+    window.CobaltTheodolite = window.CobaltTheodolite || {};
 
     class EnvironmentRenderer {
         constructor() {
@@ -1036,5 +1036,5 @@
         }
     }
 
-    window.CobaltMine.EnvironmentRenderer = EnvironmentRenderer;
+    window.CobaltTheodolite.EnvironmentRenderer = EnvironmentRenderer;
 })(window);

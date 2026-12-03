@@ -1,11 +1,11 @@
-/* Cobalt Mine - Renderer
+/* Cobalt Theodolite - Renderer
  * Manages virtual canvas resolution, high-DPI crisp rendering,
  * responsive scaling/letterboxing, camera viewport, and 2D drawing routines.
  */
 (function(window) {
     'use strict';
 
-    window.CobaltMine = window.CobaltMine || {};
+    window.CobaltTheodolite = window.CobaltTheodolite || {};
 
     class Renderer {
         constructor(canvas, virtualWidth = 960, virtualHeight = 540) {
@@ -197,5 +197,5 @@
         }
     }
 
-    window.CobaltMine.Renderer = Renderer;
+    window.CobaltTheodolite.Renderer = Renderer;
 })(window);

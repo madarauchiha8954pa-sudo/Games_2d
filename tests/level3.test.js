@@ -1,13 +1,13 @@
 const assert = require('assert');
 
 global.window = global;
-global.CobaltMine = {};
+global.CobaltTheodolite = {};
 require('../js/engine/PhysicsSystem.js');
 require('../js/engine/GameState.js');
 require('../js/levels/LevelData.js');
 require('../js/game/OreTransportSystem.js');
 
-const level = CobaltMine.Levels[3];
+const level = CobaltTheodolite.Levels[3];
 assert.strictEqual(level.stats.requiredOre, 9);
 assert.strictEqual(level.oreSource.capacity, level.stats.requiredOre);
 assert.strictEqual(level.outputChutes.length, 3);
@@ -33,8 +33,8 @@ const gameState = {
         this.objectives[name] = value;
     }
 };
-const transport = new CobaltMine.OreTransportSystem(
-    new CobaltMine.PhysicsSystem(),
+const transport = new CobaltTheodolite.OreTransportSystem(
+    new CobaltTheodolite.PhysicsSystem(),
     theodoliteSystem,
     gameState
 );
@@ -64,7 +64,7 @@ assert.deepStrictEqual(
 assert.strictEqual(gameState.objectives.oreDelivered, level.stats.requiredOre);
 assert.strictEqual(gameState.objectives.oreLost, 0);
 
-const completionState = new CobaltMine.GameState();
+const completionState = new CobaltTheodolite.GameState();
 completionState.resetObjectives({
     connected: true,
     oreRequired: 9,

@@ -1,6 +1,6 @@
-# Cobalt Mine
+# Cobalt Theodolite
 
-Cobalt Mine is a lightweight 2D mining and engineering game built with vanilla JavaScript and the HTML Canvas API. Survey the mine with theodolite stations, align transit scopes, connect the relays with laser viaducts, and route cobalt to the required output chutes.
+Cobalt Theodolite is a lightweight 2D mining and engineering game built with vanilla JavaScript and the HTML Canvas API. Survey the mine with theodolite stations, align transit scopes, connect the relays with laser viaducts, and route cobalt to the required output chutes.
 
 ## Run the game
 

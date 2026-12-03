@@ -1,10 +1,10 @@
-/* Cobalt Mine - Lightweight AABB Physics
+/* Cobalt Theodolite - Lightweight AABB Physics
  * Axis-separated movement for small moving bodies such as transported ore.
  */
 (function(window) {
     'use strict';
 
-    window.CobaltMine = window.CobaltMine || {};
+    window.CobaltTheodolite = window.CobaltTheodolite || {};
 
     class PhysicsSystem {
         static overlaps(a, b) {
@@ -99,5 +99,5 @@
         }
     }
 
-    window.CobaltMine.PhysicsSystem = PhysicsSystem;
+    window.CobaltTheodolite.PhysicsSystem = PhysicsSystem;
 })(window);

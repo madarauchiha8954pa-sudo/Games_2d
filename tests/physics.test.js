@@ -1,10 +1,10 @@
 const assert = require('assert');
 
 global.window = global;
-global.CobaltMine = {};
+global.CobaltTheodolite = {};
 require('../js/engine/PhysicsSystem.js');
 
-const physics = new CobaltMine.PhysicsSystem();
+const physics = new CobaltTheodolite.PhysicsSystem();
 const wall = { x: 20, y: 0, width: 10, height: 30 };
 
 const horizontalBody = { x: 0, y: 5, width: 10, height: 10 };

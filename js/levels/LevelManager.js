@@ -1,24 +1,24 @@
-/* Cobalt Mine - Level Manager
+/* Cobalt Theodolite - Level Manager
  * Manages loading, level transitions, progression tracking,
  * and integrated subterranean environment rendering across all three shafts.
  */
 (function(window) {
     'use strict';
 
-    window.CobaltMine = window.CobaltMine || {};
+    window.CobaltTheodolite = window.CobaltTheodolite || {};
 
     class LevelManager {
         constructor(assetManager, renderer, gameState = null) {
             this.assetManager = assetManager;
             this.renderer = renderer;
-            this.gameState = gameState || new window.CobaltMine.GameState();
+            this.gameState = gameState || new window.CobaltTheodolite.GameState();
 
             this.currentLevel = null;
             this.worldWidth = 0;
             this.worldHeight = 0;
 
             // Shared Subterranean Environment Renderer
-            this.envRenderer = new window.CobaltMine.EnvironmentRenderer();
+            this.envRenderer = new window.CobaltTheodolite.EnvironmentRenderer();
 
             // Level State Tracking
             this.cobaltCollected = 0;
@@ -111,7 +111,7 @@
         }
 
         loadLevel(levelId) {
-            const levelDef = window.CobaltMine.Levels[levelId];
+            const levelDef = window.CobaltTheodolite.Levels[levelId];
             if (!levelDef) {
                 console.error(`LevelManager: Invalid level ID ${levelId}`);
                 return false;
@@ -137,7 +137,7 @@
 
         nextLevel() {
             const nextId = this.currentLevelId + 1;
-            if (window.CobaltMine.Levels[nextId]) {
+            if (window.CobaltTheodolite.Levels[nextId]) {
                 return this.loadLevel(nextId);
             }
             return false;
@@ -148,7 +148,7 @@
         }
 
         getLevelCount() {
-            return Object.keys(window.CobaltMine.Levels).length;
+            return Object.keys(window.CobaltTheodolite.Levels).length;
         }
 
         getCurrentLevelData() {
@@ -325,5 +325,5 @@
         }
     }
 
-    window.CobaltMine.LevelManager = LevelManager;
+    window.CobaltTheodolite.LevelManager = LevelManager;
 })(window);

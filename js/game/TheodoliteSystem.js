@@ -1,10 +1,10 @@
-/* Cobalt Mine - Theodolite Stations
+/* Cobalt Theodolite - Theodolite Stations
  * Selectable survey nodes with visual state and connection ports.
  */
 (function(window) {
     'use strict';
 
-    window.CobaltMine = window.CobaltMine || {};
+    window.CobaltTheodolite = window.CobaltTheodolite || {};
 
     class TheodoliteSystem {
         constructor(input, renderer, gameState = null) {
@@ -340,5 +340,5 @@
         }
     }
 
-    window.CobaltMine.TheodoliteSystem = TheodoliteSystem;
+    window.CobaltTheodolite.TheodoliteSystem = TheodoliteSystem;
 })(window);

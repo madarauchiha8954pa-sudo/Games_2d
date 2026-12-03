@@ -1,4 +1,4 @@
-/* Cobalt Mine - Underground Industrial Theme Stylesheet
+/* Cobalt Theodolite - Underground Industrial Theme Stylesheet
  * Robust, responsive 16:9 Canvas container, heavy industrial plates,
  * rivet detailing, hazard warning stripes, glowing cobalt veins,
  * and comprehensive multi-screen navigation.
@@ -78,8 +78,8 @@ html, body {
     align-items: center;
     gap: 0.5rem;
     font-weight: 800;
-    font-size: 1.1rem;
-    letter-spacing: 0.08em;
+    font-size: 0.95rem;
+    letter-spacing: 0.04em;
     color: #ffffff;
     text-shadow: 0 0 10px rgba(0, 240, 255, 0.5);
 }
@@ -453,7 +453,7 @@ html, body {
 }
 
 .game-headline {
-    font-size: 2.6rem;
+    font-size: 2.2rem;
     font-weight: 900;
     letter-spacing: 0.12em;
     color: #ffffff;

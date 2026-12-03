@@ -1,7 +1,7 @@
-# Cobalt Mine - Assets Directory
+# Cobalt Theodolite - Assets Directory
 
 ## Overview
-The **Cobalt Mine** engine features a dual-mode asset pipeline managed by `AssetManager.js`:
+The **Cobalt Theodolite** engine features a dual-mode asset pipeline managed by `AssetManager.js`:
 
 1. **Immediate Procedural Fallback (Zero Setup / Offline / file:// protocol)**:
    - On initialization, `AssetManager` procedurally generates 2D pixel-art style canvases for:

@@ -2,10 +2,10 @@ const assert = require('assert');
 
 global.window = global;
 global.addEventListener = () => {};
-global.CobaltMine = {};
+global.CobaltTheodolite = {};
 require('../game.js');
 
-const app = Object.assign(Object.create(CobaltMine.CobaltMineApp.prototype), {
+const app = Object.assign(Object.create(CobaltTheodolite.CobaltTheodoliteApp.prototype), {
     renderer: {
         virtualWidth: 960,
         virtualHeight: 540,
@@ -19,16 +19,16 @@ const app = Object.assign(Object.create(CobaltMine.CobaltMineApp.prototype), {
     }
 });
 
-const cameraTarget = CobaltMine.CobaltMineApp.prototype._getCameraTargetForCurrentLevel.call(app);
+const cameraTarget = CobaltTheodolite.CobaltTheodoliteApp.prototype._getCameraTargetForCurrentLevel.call(app);
 assert.deepStrictEqual(cameraTarget, { x: 0, y: 68 });
 
-CobaltMine.CobaltMineApp.prototype._centerCameraOnCurrentLevel.call(app);
+CobaltTheodolite.CobaltTheodoliteApp.prototype._centerCameraOnCurrentLevel.call(app);
 assert.deepStrictEqual(app.renderer.camera, { x: 0, y: 68, targetX: 0, targetY: 68 });
 
 app.levelManager.getCurrentLevelData = () => ({ cols: 30, rows: 17, tileSize: 32 });
 app.levelManager.getPlayerSpawn = () => ({ x: 800, y: 480 });
 assert.deepStrictEqual(
-    CobaltMine.CobaltMineApp.prototype._getCameraTargetForCurrentLevel.call(app),
+    CobaltTheodolite.CobaltTheodoliteApp.prototype._getCameraTargetForCurrentLevel.call(app),
     { x: 0, y: 4 }
 );
 
@@ -37,7 +37,7 @@ app.levelManager.getPlayerSpawn = () => ({ x: 96, y: 480 });
 app.input.isKeyDown = code => code === 'BracketRight';
 app._updateCameraPan(1);
 assert.deepStrictEqual(
-    CobaltMine.CobaltMineApp.prototype._getCameraTargetForCurrentLevel.call(app),
+    CobaltTheodolite.CobaltTheodoliteApp.prototype._getCameraTargetForCurrentLevel.call(app),
     { x: 256, y: 68 }
 );
 app.input.isKeyDown = () => false;
@@ -46,7 +46,7 @@ assert.strictEqual(app.cameraPanOffsetX, 256);
 app.input.isKeyDown = code => code === 'BracketLeft';
 app._updateCameraPan(1);
 assert.deepStrictEqual(
-    CobaltMine.CobaltMineApp.prototype._getCameraTargetForCurrentLevel.call(app),
+    CobaltTheodolite.CobaltTheodoliteApp.prototype._getCameraTargetForCurrentLevel.call(app),
     { x: 0, y: 68 }
 );
 console.log('Camera level-bound tests passed.');

@@ -1,10 +1,10 @@
-/* Cobalt Mine - Level Tutorial
+/* Cobalt Theodolite - Level Tutorial
  * Short, mechanic-driven instructions for the introductory connection level.
  */
 (function(window) {
     'use strict';
 
-    window.CobaltMine = window.CobaltMine || {};
+    window.CobaltTheodolite = window.CobaltTheodolite || {};
 
     class TutorialSystem {
         constructor(gameState, theodoliteSystem) {
@@ -60,5 +60,5 @@
         }
     }
 
-    window.CobaltMine.TutorialSystem = TutorialSystem;
+    window.CobaltTheodolite.TutorialSystem = TutorialSystem;
 })(window);
